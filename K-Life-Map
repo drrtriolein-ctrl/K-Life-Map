@@ -1,0 +1,4142 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>K-Life Map · 일상 속 한국문화 탐험 플랫폼</title>
+  <!-- Editorial Korean + Multilingual Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+  <style>
+    /* =====================================================================
+       Editorial Map & Modern Korean Paper — Design Tokens
+       Strictly flat, calm, minimalist, print-inspired
+       ===================================================================== */
+    :root {
+      --bg-hanji: #F6F3EC;
+      --surface: #FCFBF8;
+      --ink-primary: #1E2421;
+      --ink-muted: #6E746F;
+      --celadon: #1F565B;
+      --celadon-soft: #E9F0EF;
+      --terracotta: #D65A31;
+      --terracotta-soft: #F9EAE4;
+      --sage: #E4EAE6;
+      --sage-border: #CBD4CE;
+      --line: #D8D4CA;
+      --line-soft: #E8E4DA;
+      --desktop-backdrop: #ECE8DF;
+      --font-sans: "Pretendard", "Noto Sans KR", "Noto Sans", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      --font-serif: "Noto Serif KR", Georgia, serif;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --transition: 200ms ease;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      color: var(--ink-primary);
+      background: var(--desktop-backdrop);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+    }
+
+    /* Desktop framing vs full edge-to-edge mobile */
+    .desktop-bar {
+      display: none;
+    }
+
+    .app-stage {
+      width: 100%;
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      background: var(--bg-hanji);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 481px) {
+      body {
+        background: var(--desktop-backdrop);
+      }
+      .desktop-bar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 44px;
+        background: #E5E0D6;
+        border-bottom: 1px solid var(--line);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 20px;
+        font-size: 12px;
+        color: var(--ink-muted);
+        z-index: 200;
+      }
+      .desktop-bar strong {
+        color: var(--ink-primary);
+        font-weight: 600;
+      }
+      .desktop-qr-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        color: var(--celadon);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .desktop-qr-btn:hover {
+        border-color: var(--celadon);
+      }
+      .app-stage {
+        padding: 64px 16px 24px;
+        min-height: 100dvh;
+        align-items: center;
+      }
+      .app-shell {
+        width: 430px;
+        height: min(844px, calc(100dvh - 88px));
+        border: 1px solid var(--line);
+        border-radius: 24px;
+      }
+    }
+
+    /* Splash Screen */
+    .splash-screen {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-hanji);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 36px 24px calc(24px + var(--safe-bottom));
+      transition: opacity 280ms ease, visibility 280ms ease;
+      overflow: hidden;
+    }
+
+    .splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-contour {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 22%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .splash-top-progress {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: var(--line-soft);
+      z-index: 2;
+    }
+
+    .splash-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--celadon);
+      transition: width 2600ms linear;
+    }
+
+    .splash-body {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-top: 24px;
+    }
+
+    .splash-logo-wrap {
+      width: 100%;
+      max-width: 290px;
+      margin: 0 auto 14px;
+    }
+
+    .splash-tagline {
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      letter-spacing: -0.02em;
+      margin: 4px 0 12px;
+    }
+
+    .splash-rule {
+      width: 36px;
+      height: 1px;
+      background: var(--line);
+      margin-bottom: 12px;
+    }
+
+    .splash-welcome {
+      font-size: 12px;
+      color: var(--ink-muted);
+      letter-spacing: 0.01em;
+      margin-bottom: 22px;
+    }
+
+    .splash-lang-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 18px;
+    }
+
+    .splash-lang-pill {
+      min-width: 58px;
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-primary);
+      font-size: 13px;
+      font-weight: 500;
+      transition: var(--transition);
+    }
+
+    .splash-lang-pill.active {
+      background: var(--celadon);
+      border-color: var(--celadon);
+      color: #FCFBF8;
+      font-weight: 600;
+    }
+
+    .splash-enter-btn {
+      min-height: 44px;
+      padding: 0 28px;
+      border-radius: 999px;
+      border: 1px solid var(--celadon);
+      background: var(--surface);
+      color: var(--celadon);
+      font-size: 14px;
+      font-weight: 600;
+      transition: var(--transition);
+    }
+
+    .splash-enter-btn:active {
+      background: var(--celadon-soft);
+    }
+
+    .splash-footer {
+      position: relative;
+      z-index: 1;
+      font-size: 12px;
+      color: var(--ink-muted);
+      letter-spacing: 0.02em;
+    }
+
+    /* Main Scroll Viewport */
+    .views-container {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .tab-view {
+      position: absolute;
+      inset: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: calc(78px + var(--safe-bottom));
+      display: none;
+      background: var(--bg-hanji);
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    .pushed-view {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: var(--bg-hanji);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: none;
+      flex-direction: column;
+    }
+
+    .pushed-view.active {
+      display: flex;
+    }
+
+    /* Sticky Headers */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-hanji);
+      border-bottom: 1px solid var(--line-soft);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-wordmark {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 1px;
+    }
+
+    .lang-btn {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      min-height: 26px;
+      transition: var(--transition);
+    }
+
+    .lang-btn.active {
+      background: var(--celadon);
+      color: #FCFBF8;
+    }
+
+    /* Common Layout Helpers */
+    .section {
+      padding: 14px 16px 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin: 0;
+    }
+
+    .section-link {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--celadon);
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 4px 2px;
+    }
+
+    /* Search Bar */
+    .search-wrap {
+      position: relative;
+      padding: 12px 16px 0;
+    }
+
+    .search-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 0 12px;
+      height: 44px;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--celadon);
+    }
+
+    .search-input {
+      flex: 1;
+      border: none;
+      background: transparent;
+      outline: none;
+      font-size: 13.5px;
+      color: var(--ink-primary);
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-muted);
+    }
+
+    .search-clear {
+      font-size: 16px;
+      color: var(--ink-muted);
+      padding: 4px;
+      display: none;
+    }
+
+    .search-clear.show {
+      display: inline-flex;
+    }
+
+    .search-results {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      top: 60px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      z-index: 40;
+      max-height: 280px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .search-results.open {
+      display: block;
+    }
+
+    .search-result-item {
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--line-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .search-result-item:last-child {
+      border-bottom: none;
+    }
+
+    .search-result-item:active {
+      background: var(--sage);
+    }
+
+    .search-res-title {
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .search-res-sub {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .search-res-badge {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--sage);
+      color: var(--celadon);
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    /* Seasonal Banner Carousel */
+    .carousel-wrap {
+      position: relative;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      border: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .carousel-track {
+      display: flex;
+      transition: transform 280ms ease;
+      touch-action: pan-y;
+    }
+
+    .banner-slide {
+      min-width: 100%;
+      position: relative;
+      height: 162px;
+      overflow: hidden;
+      text-align: left;
+      display: block;
+    }
+
+    .banner-art {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .banner-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 22px 16px 14px;
+      background: rgba(24, 34, 31, 0.54);
+      color: #FCFBF8;
+    }
+
+    .banner-kicker {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      opacity: 0.9;
+      margin-bottom: 3px;
+    }
+
+    .banner-title {
+      font-family: var(--font-serif);
+      font-size: 17px;
+      font-weight: 600;
+      margin: 0 0 2px;
+      letter-spacing: -0.01em;
+    }
+
+    .banner-sub {
+      font-size: 11.5px;
+      opacity: 0.92;
+      margin: 0;
+    }
+
+    .carousel-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(252, 251, 248, 0.88);
+      border: 1px solid var(--line);
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 4;
+      font-size: 16px;
+    }
+
+    .carousel-arrow.prev { left: 8px; }
+    .carousel-arrow.next { right: 8px; }
+
+    .carousel-dots {
+      position: absolute;
+      right: 12px;
+      bottom: 12px;
+      display: flex;
+      gap: 5px;
+      z-index: 5;
+    }
+
+    .carousel-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(252, 251, 248, 0.45);
+      transition: var(--transition);
+    }
+
+    .carousel-dot.active {
+      width: 16px;
+      border-radius: 999px;
+      background: #FCFBF8;
+    }
+
+    /* 5 Quick Menu Tiles */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .quick-tile {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      min-height: 70px;
+      transition: var(--transition);
+    }
+
+    .quick-tile:active {
+      background: var(--sage);
+      border-color: var(--sage-border);
+    }
+
+    .quick-tile-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--ink-primary);
+      text-align: center;
+      line-height: 1.2;
+      word-break: keep-all;
+    }
+
+    /* Horizontal Experience Rail */
+    .h-rail {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding: 0 16px 4px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .h-rail::-webkit-scrollbar { display: none; }
+
+    .exp-card {
+      flex: 0 0 248px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .exp-thumb {
+      height: 108px;
+      width: 100%;
+      position: relative;
+      border-bottom: 1px solid var(--line-soft);
+      overflow: hidden;
+    }
+
+    .exp-body {
+      padding: 11px 12px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .exp-title {
+      font-size: 14px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .exp-meta {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 7px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: var(--sage);
+      color: var(--celadon);
+      border: 1px solid var(--sage-border);
+    }
+
+    .pill-outline {
+      background: var(--surface);
+      color: var(--ink-muted);
+      border: 1px solid var(--line);
+    }
+
+    .exp-foot {
+      margin-top: auto;
+      padding-top: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .exp-price {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    .star-inline {
+      color: var(--terracotta);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    .btn-terracotta {
+      background: var(--terracotta);
+      color: #FCFBF8;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 13px;
+      border-radius: var(--radius-sm);
+      min-height: 32px;
+      transition: var(--transition);
+    }
+
+    .btn-terracotta:active {
+      opacity: 0.9;
+    }
+
+    .btn-celadon {
+      background: var(--celadon);
+      color: #FCFBF8;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      min-height: 40px;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      min-height: 36px;
+    }
+
+    /* Life Guide Sage Box on Home */
+    .sage-box {
+      background: var(--sage);
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .sage-row {
+      width: 100%;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--sage-border);
+      min-height: 48px;
+    }
+
+    .sage-row:last-child {
+      border-bottom: none;
+    }
+
+    .sage-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    /* Review Teaser Card */
+    .review-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+    }
+
+    .review-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .review-author {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avatar-circle {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--sage);
+      border: 1px solid var(--sage-border);
+      color: var(--celadon);
+      font-size: 12px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .author-name {
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .author-date {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .review-photo {
+      width: 100%;
+      height: 132px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-soft);
+      overflow: hidden;
+      margin-bottom: 9px;
+    }
+
+    .review-text {
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-primary);
+      margin: 0 0 8px;
+    }
+
+    .trans-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--celadon);
+      margin-bottom: 8px;
+      padding: 3px 0;
+    }
+
+    .trans-badge {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--celadon-soft);
+      color: var(--celadon);
+      font-weight: 600;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+
+    .tag-pill {
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--sage);
+      border: 1px solid var(--sage-border);
+      color: var(--celadon);
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+
+    .review-actions {
+      border-top: 1px solid var(--line-soft);
+      padding-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 4px 2px;
+    }
+
+    .action-btn.liked {
+      color: var(--terracotta);
+      font-weight: 600;
+    }
+
+    /* Filter Pills Row */
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 16px;
+      scrollbar-width: none;
+    }
+
+    .filter-row::-webkit-scrollbar { display: none; }
+
+    .filter-pill {
+      flex-shrink: 0;
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink-muted);
+      font-size: 12px;
+      font-weight: 600;
+      min-height: 34px;
+      transition: var(--transition);
+    }
+
+    .filter-pill.active {
+      background: var(--celadon);
+      border-color: var(--celadon);
+      color: #FCFBF8;
+    }
+
+    /* Pushed Header */
+    .pushed-header {
+      position: sticky;
+      top: 0;
+      z-index: 25;
+      background: var(--bg-hanji);
+      border-bottom: 1px solid var(--line-soft);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 52px;
+    }
+
+    .icon-circle-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink-primary);
+      flex-shrink: 0;
+    }
+
+    .pushed-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+      flex: 1;
+      text-align: center;
+    }
+
+    /* Place Detail Screen */
+    .detail-hero {
+      position: relative;
+      height: 228px;
+      width: 100%;
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .detail-hero-nav {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      justify-content: space-between;
+      z-index: 5;
+    }
+
+    .detail-content {
+      padding: 16px 16px 104px;
+    }
+
+    .detail-kicker {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--celadon);
+      margin-bottom: 4px;
+    }
+
+    .detail-title {
+      font-family: var(--font-serif);
+      font-size: 21px;
+      font-weight: 700;
+      margin: 0 0 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .detail-rating-line {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .spec-table {
+      margin-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .spec-row {
+      display: grid;
+      grid-template-columns: 74px 1fr;
+      gap: 10px;
+      padding: 10px 2px;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .spec-label {
+      color: var(--ink-muted);
+      font-weight: 500;
+    }
+
+    .culture-note {
+      margin-top: 14px;
+      padding: 13px 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      line-height: 1.55;
+    }
+
+    .culture-note strong {
+      display: block;
+      font-size: 12px;
+      color: var(--celadon);
+      margin-bottom: 4px;
+    }
+
+    .notice-box {
+      margin-top: 12px;
+      padding: 13px 14px;
+      background: var(--sage);
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-md);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .notice-box-title {
+      font-weight: 700;
+      color: var(--ink-primary);
+      margin-bottom: 3px;
+    }
+
+    .inline-link-btn {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--celadon);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .report-row {
+      margin-top: 14px;
+      padding: 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .freshness-row {
+      padding: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--ink-muted);
+    }
+
+    .sticky-book-bar {
+      position: sticky;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-hanji);
+      border-top: 1px solid var(--line);
+      padding: 12px 16px calc(12px + var(--safe-bottom));
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 30;
+    }
+
+    .sticky-price-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+    }
+
+    .sticky-price-val {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--ink-primary);
+    }
+
+    /* Tabs inside Reviews & Community */
+    .segment-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-bottom: 1px solid var(--line);
+      background: var(--bg-hanji);
+      position: sticky;
+      top: 52px;
+      z-index: 20;
+    }
+
+    .seg-tab {
+      padding: 12px 8px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      border-bottom: 2px solid transparent;
+      text-align: center;
+    }
+
+    .seg-tab.active {
+      color: var(--celadon);
+      border-bottom-color: var(--celadon);
+    }
+
+    /* Comments Drawer inline */
+    .comments-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line-soft);
+      display: none;
+    }
+
+    .comments-box.open {
+      display: block;
+    }
+
+    .comment-item {
+      font-size: 12px;
+      padding: 6px 0;
+      line-height: 1.4;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .comment-item:last-of-type {
+      border-bottom: none;
+    }
+
+    .comment-form {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .comment-input {
+      flex: 1;
+      height: 36px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--bg-hanji);
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    /* Map Tab */
+    .map-canvas-wrap {
+      position: relative;
+      margin: 0 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      background: #EFECE3;
+      height: 390px;
+    }
+
+    .map-my-loc-btn {
+      position: absolute;
+      right: 10px;
+      bottom: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--celadon);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      z-index: 6;
+    }
+
+    .map-pin-btn {
+      cursor: pointer;
+    }
+
+    .map-preview-card {
+      margin: 12px 16px 0;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .map-preview-thumb {
+      width: 74px;
+      height: 74px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-soft);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    /* Booking Directory List */
+    .dir-card {
+      display: flex;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+
+    .dir-thumb {
+      width: 86px;
+      height: 86px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--line-soft);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .dir-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    /* Life Guide Accordions */
+    .progress-card {
+      margin: 0 16px 12px;
+      background: var(--sage);
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .progress-track {
+      height: 6px;
+      border-radius: 999px;
+      background: #FCFBF8;
+      border: 1px solid var(--sage-border);
+      overflow: hidden;
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--celadon);
+      width: 0%;
+      transition: width 240ms ease;
+    }
+
+    .accordion-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .accordion-trigger {
+      width: 100%;
+      padding: 13px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+    }
+
+    .accordion-body {
+      display: none;
+      padding: 0 14px 14px;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .accordion-card.open .accordion-body {
+      display: block;
+    }
+
+    .accordion-card.open .acc-chevron {
+      transform: rotate(180deg);
+    }
+
+    .acc-chevron {
+      transition: transform 180ms ease;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .check-step {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 12.5px;
+      line-height: 1.45;
+      cursor: pointer;
+    }
+
+    .check-step:last-of-type {
+      border-bottom: none;
+    }
+
+    .check-step input {
+      margin-top: 2px;
+      accent-color: var(--celadon);
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .check-step.done span {
+      text-decoration: line-through;
+      color: var(--ink-muted);
+    }
+
+    /* My Page */
+    .profile-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .metric-tile {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      padding: 12px 8px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--celadon);
+    }
+
+    .metric-label {
+      font-size: 11px;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .saved-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      margin-bottom: 8px;
+      text-align: left;
+    }
+
+    /* Bottom Navigation Bar (Exact 5 Tabs) */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-hanji);
+      border-top: 1px solid var(--line);
+      padding: 7px 6px calc(7px + var(--safe-bottom));
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      z-index: 40;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 4px 2px;
+      color: var(--ink-muted);
+      font-size: 10.5px;
+      font-weight: 500;
+      min-height: 44px;
+      transition: var(--transition);
+    }
+
+    .nav-btn.active {
+      color: var(--celadon);
+      font-weight: 700;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(30, 36, 33, 0.42);
+      z-index: 150;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-backdrop.center {
+      align-items: center;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-height: 85%;
+      overflow-y: auto;
+      background: var(--bg-hanji);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px 20px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin: 10px 0 5px;
+    }
+
+    .field-input, .field-textarea, .field-select {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      padding: 10px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .field-textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .radio-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .radio-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+
+    .radio-item input {
+      accent-color: var(--celadon);
+    }
+
+    .guide-step-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      margin-bottom: 8px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    .guide-step-num {
+      display: inline-flex;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--celadon);
+      color: #FCFBF8;
+      font-size: 11px;
+      font-weight: 700;
+      align-items: center;
+      justify-content: center;
+      margin-right: 6px;
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: calc(82px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(10px);
+      background: var(--ink-primary);
+      color: #FCFBF8;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 9px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 200ms ease;
+      z-index: 180;
+      white-space: nowrap;
+      max-width: 90%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .demo-footnote {
+      font-size: 11.5px;
+      color: var(--ink-muted);
+      line-height: 1.45;
+      background: var(--sage);
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-md);
+      padding: 11px 13px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 20px 12px;
+      font-size: 12.5px;
+      color: var(--ink-muted);
+      border: 1px dashed var(--line);
+      border-radius: var(--radius-md);
+      background: var(--surface);
+    }
+
+    /* Subtle pulse for current location dot on map */
+    @keyframes calmPulse {
+      0%, 100% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 0.12; transform: scale(1.65); }
+    }
+    .loc-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: calmPulse 2.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <!-- Desktop-only header caption (hidden on real phones <= 480px) -->
+  <div class="desktop-bar">
+    <div><strong>K-Life Map</strong> · 시연용 프로토타입 (세종대학교 문화콘텐츠경영 · 15조 · 2026.12.18)</div>
+    <button class="desktop-qr-btn" id="openQrModalBtn" type="button">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM20 14v3M14 20h6M20 20v.01"/></svg>
+      QR 코드 안내
+    </button>
+  </div>
+
+  <div class="app-stage">
+    <main class="app-shell" id="appShell" aria-label="K-Life Map Mobile Prototype">
+
+      <!-- =================================================================
+           SPLASH SCREEN (Original K-Life Map Logo Composition, Flat Hanji)
+           ================================================================= -->
+      <section class="splash-screen" id="splashScreen" aria-label="Splash Screen">
+        <div class="splash-top-progress">
+          <div class="splash-progress-fill" id="splashProgressFill"></div>
+        </div>
+
+        <div class="splash-body">
+          <!-- Original-Layout Flat Editorial Logo SVG -->
+          <div class="splash-logo-wrap" aria-label="K-Life Map Logo">
+            <svg viewBox="0 0 360 320" width="100%" height="auto" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="K-Life Map">
+              <!-- Flat clouds (mid-left and lower-right) -->
+              <path d="M36 172c0-7 6-12 13-12 2-6 8-10 15-10 8 0 15 6 16 14 5 1 9 5 9 10 0 6-5 10-11 10H46c-6 0-10-5-10-12z" fill="#E4EAE6"/>
+              <path d="M266 238c0-6 5-11 12-11 2-5 7-9 13-9 7 0 13 5 14 12 4 1 8 4 8 9 0 5-4 9-9 9h-29c-5 0-9-4-9-10z" fill="#E4EAE6"/>
+
+              <!-- Orbital swoosh ring (back left & right) -->
+              <path d="M122 152C64 176 42 204 54 218c13 15 62 12 126-7" fill="none" stroke="#CBD4CE" stroke-width="11" stroke-linecap="round"/>
+
+              <!-- Small airplane & looping dashed trail upper-left -->
+              <path d="M114 139c-28 4-54-6-58-24-3-14 14-20 18-7 3 10-13 16-24 2-9-11-3-29 14-39" fill="none" stroke="#9AA8A3" stroke-width="2" stroke-dasharray="5 5" stroke-linecap="round"/>
+              <g transform="translate(88, 60) rotate(-32)">
+                <path d="M-16 0 L18 -4 C22 -4 23 0 18 2 L-14 6 L-20 11 L-23 10 L-19 3 L-22 -2 L-18 -3 Z" fill="#FCFBF8" stroke="#1F565B" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M-2 -2 L-10 -15 L-5 -16 L6 -3 Z" fill="#FCFBF8" stroke="#1F565B" stroke-width="1.8" stroke-linejoin="round"/>
+                <path d="M-2 5 L-12 16 L-7 17 L6 4 Z" fill="#FCFBF8" stroke="#1F565B" stroke-width="1.8" stroke-linejoin="round"/>
+              </g>
+
+              <!-- Upper-right stars, slanted accent dashes & oval droplet -->
+              <path d="M254 50l2.5 8 8 2.5-8 2.5-2.5 8-2.5-8-8-2.5 8-2.5z" fill="#CBD4CE"/>
+              <path d="M270 74l1.8 5 5 1.8-5 1.8-1.8 5-1.8-5-5-1.8 5-1.8z" fill="#CBD4CE"/>
+              <path d="M284 128l2 5.5 5.5 2-5.5 2-2 5.5-2-5.5-5.5-2 5.5-2z" fill="#CBD4CE"/>
+              <path d="M278 44 L268 74" stroke="#1F565B" stroke-width="6.5" stroke-linecap="round"/>
+              <path d="M298 58 L280 82" stroke="#1F565B" stroke-width="6.5" stroke-linecap="round"/>
+              <ellipse cx="315" cy="90" rx="4.5" ry="6" transform="rotate(20 315 90)" fill="#FCFBF8" stroke="#1F565B" stroke-width="2"/>
+
+              <!-- South Korea peninsula silhouette -->
+              <path d="M180 42 L202 44 L214 55 L220 74 L236 86 L246 112 L252 146 L264 176 L258 198 L244 214 L236 226 L220 226 L210 236 L194 234 L182 246 L160 242 L144 252 L126 244 L128 228 L138 214 L132 194 L120 178 L124 156 L112 140 L122 124 L118 104 L130 88 L142 74 L154 64 L168 58 Z" fill="#FCFBF8" stroke="#1F565B" stroke-width="3" stroke-linejoin="round"/>
+
+              <!-- Faint internal provincial borders -->
+              <path d="M148 92 Q180 104 224 94" fill="none" stroke="#CFD8D2" stroke-width="1.3"/>
+              <path d="M132 138 Q182 142 246 128" fill="none" stroke="#CFD8D2" stroke-width="1.3"/>
+              <path d="M146 178 Q196 172 252 184" fill="none" stroke="#CFD8D2" stroke-width="1.3"/>
+              <path d="M186 72 Q192 126 196 194" fill="none" stroke="#CFD8D2" stroke-width="1.3"/>
+              <path d="M214 142 Q218 184 210 218" fill="none" stroke="#CFD8D2" stroke-width="1.3"/>
+
+              <!-- Jeju Island & southwest islands -->
+              <path d="M148 266 C164 260 182 264 184 274 C186 286 168 294 150 294 C138 294 136 284 140 274 Z" fill="#FCFBF8" stroke="#1F565B" stroke-width="2.6" stroke-linejoin="round"/>
+              <ellipse cx="114" cy="238" rx="6" ry="5" fill="#FCFBF8" stroke="#1F565B" stroke-width="2"/>
+              <ellipse cx="102" cy="252" rx="5" ry="4" fill="#FCFBF8" stroke="#1F565B" stroke-width="1.8"/>
+              <ellipse cx="122" cy="254" rx="4.5" ry="4" fill="#FCFBF8" stroke="#1F565B" stroke-width="1.8"/>
+              <ellipse cx="128" cy="116" rx="8" ry="6" fill="#FCFBF8" stroke="#1F565B" stroke-width="2"/>
+
+              <!-- Tiny water waves near Jeju & southwest -->
+              <path d="M88 272 q5 -4 10 0 t10 0 t10 0" fill="none" stroke="#9AA8A3" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M196 276 q5 -4 10 0 t10 0 t10 0" fill="none" stroke="#9AA8A3" stroke-width="1.6" stroke-linecap="round"/>
+
+              <!-- Mountains upper-right & lower-right -->
+              <g transform="translate(200, 62)">
+                <path d="M0 24 L14 4 L28 24 Z" fill="#7E9A8E"/>
+                <path d="M14 24 L26 8 L38 24 Z" fill="#9BB3A8"/>
+                <path d="M14 4 L18 11 L10 11 Z" fill="#FCFBF8" opacity="0.85"/>
+              </g>
+              <g transform="translate(212, 148)">
+                <path d="M0 22 L12 4 L24 22 Z" fill="#7E9A8E"/>
+                <path d="M12 22 L23 7 L34 22 Z" fill="#9BB3A8"/>
+                <path d="M12 4 L16 10 L8 10 Z" fill="#FCFBF8" opacity="0.85"/>
+              </g>
+
+              <!-- N Seoul Tower silhouette upper-left -->
+              <g transform="translate(148, 76)">
+                <path d="M0 44 L10 44 L7 24 L3 24 Z" fill="#E4EAE6" stroke="#1F565B" stroke-width="1.6"/>
+                <rect x="-1" y="19" width="12" height="5" rx="1.5" fill="#FCFBF8" stroke="#1F565B" stroke-width="1.5"/>
+                <line x1="5" y1="19" x2="5" y2="5" stroke="#1F565B" stroke-width="1.6"/>
+                <circle cx="5" cy="4" r="2.2" fill="#D65A31"/>
+                <path d="M-8 45 Q5 40 18 45" fill="none" stroke="#7E9A8E" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+
+              <!-- Traditional Hanok pavilion silhouette mid-left -->
+              <g transform="translate(135, 140)">
+                <path d="M0 10 Q14 2 28 10 L25 14 L3 14 Z" fill="#1F565B"/>
+                <path d="M3 7 Q14 -1 25 7" fill="none" stroke="#1F565B" stroke-width="2" stroke-linecap="round"/>
+                <rect x="4" y="14" width="20" height="12" fill="#FCFBF8" stroke="#1F565B" stroke-width="1.6"/>
+                <rect x="11" y="18" width="6" height="8" fill="#D65A31"/>
+                <line x1="8" y1="14" x2="8" y2="26" stroke="#1F565B" stroke-width="1.3"/>
+                <line x1="20" y1="14" x2="20" y2="26" stroke="#1F565B" stroke-width="1.3"/>
+                <line x1="1" y1="26" x2="27" y2="26" stroke="#1F565B" stroke-width="2" stroke-linecap="round"/>
+              </g>
+
+              <!-- Orbital swoosh front-right -->
+              <path d="M214 202 C276 178 320 138 308 114 C300 100 278 96 254 102" fill="none" stroke="#CBD4CE" stroke-width="10" stroke-linecap="round"/>
+
+              <!-- Large central flat matte teardrop location pin -->
+              <ellipse cx="186" cy="177" rx="22" ry="5.5" fill="#D8D4CA"/>
+              <path d="M186 84 C162 84 146 101 146 123 C146 151 186 177 186 177 C186 177 226 151 226 123 C226 101 210 84 186 84 Z" fill="#D65A31" stroke="#FCFBF8" stroke-width="2.5"/>
+              <circle cx="186" cy="121" r="14" fill="#FCFBF8"/>
+
+              <!-- Overlaid stacked wordmark: K-Life map with crisp white halo -->
+              <g text-anchor="middle" font-family="Pretendard, Noto Sans, sans-serif">
+                <text x="186" y="216" font-size="38" font-weight="800" letter-spacing="-1.2" stroke="#FCFBF8" stroke-width="9" stroke-linejoin="round" paint-order="stroke fill">
+                  <tspan fill="#D65A31">K-</tspan><tspan fill="#1F565B">Life</tspan>
+                </text>
+                <text x="186" y="246" font-size="28" font-weight="800" letter-spacing="-0.6" fill="#1E2421" stroke="#FCFBF8" stroke-width="8" stroke-linejoin="round" paint-order="stroke fill">map</text>
+              </g>
+            </svg>
+          </div>
+
+          <p class="splash-tagline" data-i18n="tagline">한국을 더 가깝게, 문화를 더 깊게</p>
+          <div class="splash-rule"></div>
+          <p class="splash-welcome">환영합니다 · Welcome · Xin chào · 欢迎</p>
+
+          <div class="splash-lang-row" role="group" aria-label="Language selection">
+            <button class="splash-lang-pill" data-lang="KR" type="button">한국어</button>
+            <button class="splash-lang-pill" data-lang="EN" type="button">EN</button>
+            <button class="splash-lang-pill" data-lang="VN" type="button">VN</button>
+            <button class="splash-lang-pill" data-lang="CN" type="button">CN</button>
+          </div>
+
+          <button class="splash-enter-btn" id="splashEnterBtn" type="button" data-i18n="splashEnter">바로 시작하기</button>
+        </div>
+
+        <p class="splash-footer" data-i18n="splashFooter">서울 · 수도권 문화 탐험 플랫폼</p>
+
+        <!-- Faint single-color topographic contours at bottom ~20% -->
+        <svg class="splash-contour" viewBox="0 0 430 170" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M-20 40 C60 10 130 90 230 62 C320 38 370 12 450 48" fill="none" stroke="#DFDCD3" stroke-width="1"/>
+          <path d="M-20 68 C70 36 140 112 245 86 C335 64 385 38 450 74" fill="none" stroke="#DFDCD3" stroke-width="1"/>
+          <path d="M-20 98 C80 68 155 134 260 112 C345 92 395 66 450 100" fill="none" stroke="#DFDCD3" stroke-width="1"/>
+          <path d="M-20 128 C90 100 170 156 275 138 C360 122 405 98 450 130" fill="none" stroke="#DFDCD3" stroke-width="1"/>
+        </svg>
+      </section>
+
+      <!-- =================================================================
+           MAIN VIEWS CONTAINER
+           ================================================================= -->
+      <div class="views-container">
+
+        <!-- 1. HOME / DISCOVER TAB -->
+        <section class="tab-view active" id="view-home" aria-label="Home">
+          <header class="app-header">
+            <div class="brand-mark">
+              <!-- Simplified mini Hanok roofline + pin emblem (28px) -->
+              <svg width="28" height="28" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="1.5" y="1.5" width="29" height="29" rx="8" fill="#FCFBF8" stroke="#1F565B" stroke-width="1.8"/>
+                <path d="M7 14.5 Q16 8.5 25 14.5" fill="none" stroke="#1F565B" stroke-width="1.8" stroke-linecap="round"/>
+                <path d="M9.5 14.5 V23 M22.5 14.5 V23" stroke="#1F565B" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M16 14 C13.8 14 12.2 15.6 12.2 17.7 C12.2 20.4 16 23.2 16 23.2 C16 23.2 19.8 20.4 19.8 17.7 C19.8 15.6 18.2 14 16 14 Z" fill="#D65A31"/>
+                <circle cx="16" cy="17.6" r="1.4" fill="#FCFBF8"/>
+              </svg>
+              <span class="brand-wordmark">K-Life Map</span>
+            </div>
+            <div class="lang-toggle" data-lang-toggle></div>
+          </header>
+
+          <!-- Live Search -->
+          <div class="search-wrap">
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#6E746F" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="homeSearchInput" class="search-input" type="text" autocomplete="off" data-i18n-placeholder="searchPlaceholder" placeholder="장소, 축제, 생활정보 검색" />
+              <button id="homeSearchClear" class="search-clear" type="button" aria-label="Clear">&times;</button>
+            </div>
+            <div id="homeSearchResults" class="search-results"></div>
+          </div>
+
+          <!-- Seasonal Banner Carousel -->
+          <div class="section">
+            <div class="carousel-wrap" id="bannerCarousel">
+              <div class="carousel-track" id="bannerTrack"></div>
+              <button class="carousel-arrow prev" id="bannerPrev" type="button" aria-label="Previous">&lsaquo;</button>
+              <button class="carousel-arrow next" id="bannerNext" type="button" aria-label="Next">&rsaquo;</button>
+              <div class="carousel-dots" id="bannerDots"></div>
+            </div>
+          </div>
+
+          <!-- 5 Quick Menu Tiles -->
+          <div class="section">
+            <div class="quick-grid" id="quickMenuGrid"></div>
+          </div>
+
+          <!-- Popular Experience Booking Rail -->
+          <div class="section" style="padding-left:0; padding-right:0;">
+            <div class="section-head" style="padding:0 16px;">
+              <h2 class="section-title" data-i18n="popularExperiences">인기 체험 예약</h2>
+              <button class="section-link" id="homeViewAllBooking" type="button">
+                <span data-i18n="viewAll">전체 보기</span> &rsaquo;
+              </button>
+            </div>
+            <div class="h-rail" id="homeExpRail"></div>
+          </div>
+
+          <!-- Foreign Life Guide Sage Box -->
+          <div class="section">
+            <div class="section-head">
+              <h2 class="section-title" data-i18n="lifeInfoTitle">외국인 생활 정보</h2>
+              <button class="section-link" id="homeViewAllLife" type="button">
+                <span data-i18n="more">더보기</span> &rsaquo;
+              </button>
+            </div>
+            <div class="sage-box" id="homeLifeSageBox"></div>
+          </div>
+
+          <!-- Live Review Teaser -->
+          <div class="section" style="padding-bottom: 18px;">
+            <div class="section-head">
+              <h2 class="section-title" data-i18n="liveReviewsTitle">실시간 방문 후기</h2>
+              <button class="section-link" id="homeViewAllReviews" type="button">
+                <span data-i18n="viewAll">전체 보기</span> &rsaquo;
+              </button>
+            </div>
+            <div id="homeReviewTeaser"></div>
+          </div>
+        </section>
+
+        <!-- 2. MAP TAB -->
+        <section class="tab-view" id="view-map" aria-label="Seoul Map">
+          <header class="app-header">
+            <h1 class="brand-wordmark" style="font-size:16px;" data-i18n="mapHeader">서울 · 수도권 문화 지도</h1>
+            <div class="lang-toggle" data-lang-toggle></div>
+          </header>
+          <div class="filter-row" id="mapFilterRow"></div>
+          <div class="map-canvas-wrap" id="mapCanvasWrap">
+            <!-- Stylized Editorial Seoul & Han River SVG Map -->
+            <svg id="seoulMapSvg" viewBox="0 0 398 390" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+              <rect width="398" height="390" fill="#EFECE3"/>
+              <!-- Subtle urban grid blocks -->
+              <g stroke="#E3DFD4" stroke-width="0.9">
+                <path d="M0 70 H398 M0 140 H398 M0 280 H398 M0 340 H398"/>
+                <path d="M75 0 V390 M155 0 V390 M240 0 V390 M325 0 V390"/>
+              </g>
+              <!-- Park & Mountain muted green tints -->
+              <ellipse cx="164" cy="72" rx="44" ry="26" fill="#DFE6DF"/>
+              <ellipse cx="194" cy="186" rx="28" ry="18" fill="#DFE6DF"/>
+              <ellipse cx="330" cy="185" rx="22" ry="16" fill="#DFE6DF"/>
+              <!-- Hangang River -->
+              <path d="M-10 215 C60 220 110 232 166 250 C222 268 272 252 328 214 C356 196 382 194 410 198 L410 236 C380 232 356 236 332 252 C272 292 216 306 154 286 C100 268 50 258 -10 252 Z" fill="#D3DFDC"/>
+              <!-- Bridges -->
+              <g stroke="#EFECE3" stroke-width="3">
+                <line x1="78" y1="220" x2="72" y2="262"/>
+                <line x1="158" y1="246" x2="148" y2="288"/>
+                <line x1="252" y1="254" x2="256" y2="286"/>
+                <line x1="322" y1="216" x2="334" y2="252"/>
+              </g>
+              <!-- Stylized Subway Lines (1, 2, 3, 5 hints) -->
+              <path d="M120 110 L176 142 L248 164 L322 198" fill="none" stroke="#9BB0A8" stroke-width="1.6" stroke-dasharray="4 3"/>
+              <path d="M68 232 L138 148 L220 118 L314 134" fill="none" stroke="#C5BEB2" stroke-width="1.4" stroke-dasharray="3 3"/>
+              <!-- Neighborhood Labels -->
+              <g font-family="Pretendard, Noto Sans KR, sans-serif" font-size="10.5" fill="#6E746F" font-weight="500">
+                <text x="150" y="76">북촌 · 삼청</text>
+                <text x="118" y="138">종로</text>
+                <text x="180" y="190">남산</text>
+                <text x="278" y="182">성수</text>
+                <text x="334" y="218">뚝섬</text>
+                <text x="58" y="266">여의도</text>
+                <text x="210" y="274" fill="#5A736E" font-size="9.5">한강 (Han River)</text>
+              </g>
+              <!-- Current Location Pulse (Anguk / Jongno) -->
+              <g id="myLocMarker" transform="translate(154, 114)" style="display:none;">
+                <circle class="loc-pulse" r="14" fill="#1F565B"/>
+                <circle r="6" fill="#1F565B" stroke="#FCFBF8" stroke-width="2"/>
+              </g>
+              <!-- Pins rendered dynamically -->
+              <g id="mapPinsLayer"></g>
+            </svg>
+            <button class="map-my-loc-btn" id="mapMyLocBtn" type="button">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+              <span data-i18n="myLocation">내 위치</span>
+            </button>
+          </div>
+          <div id="mapPreviewCardWrap"></div>
+        </section>
+
+        <!-- 3. BOOKING DIRECTORY TAB -->
+        <section class="tab-view" id="view-booking" aria-label="Booking">
+          <header class="app-header">
+            <h1 class="brand-wordmark" style="font-size:16px;" data-i18n="bookingHeader">체험 예약 &amp; 명소</h1>
+            <div class="lang-toggle" data-lang-toggle></div>
+          </header>
+          <div class="filter-row" id="bookingFilterRow"></div>
+          <div style="padding: 0 16px 10px; display:flex; align-items:center; justify-content:space-between;">
+            <span id="bookingCountLabel" style="font-size:12px; color:var(--ink-muted);"></span>
+            <select id="bookingSortSelect" class="field-select" style="width:auto; padding:5px 10px; font-size:12px;">
+              <option value="rec" data-i18n="sortRec">추천순</option>
+              <option value="price" data-i18n="sortPrice">낮은 가격순</option>
+              <option value="rating" data-i18n="sortRating">별점순</option>
+            </select>
+          </div>
+          <div style="padding: 0 16px 18px;" id="bookingListWrap"></div>
+        </section>
+
+        <!-- 4. LIFE GUIDE TAB -->
+        <section class="tab-view" id="view-life" aria-label="Life Guide">
+          <header class="app-header">
+            <h1 class="brand-wordmark" style="font-size:16px;" data-i18n="lifeHeader">외국인 생활 정보</h1>
+            <div class="lang-toggle" data-lang-toggle></div>
+          </header>
+          <div class="filter-row" id="lifeFilterRow"></div>
+          <div class="progress-card">
+            <div style="display:flex; justify-content:space-between; font-size:12.5px; font-weight:600;">
+              <span data-i18n="checklistProgress">완료한 체크리스트</span>
+              <span id="lifeProgressText">0 / 0</span>
+            </div>
+            <div class="progress-track"><div class="progress-fill" id="lifeProgressFill"></div></div>
+          </div>
+          <div style="padding: 0 16px 18px;">
+            <div id="lifeAccordionWrap"></div>
+            <div class="demo-footnote" style="margin-top: 8px;" data-i18n="lifeVerifyNotice">
+              행정·비자 정보는 공식 기관 자료 기준 검수(시연용 샘플 데이터).
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. MY PAGE TAB -->
+        <section class="tab-view" id="view-my" aria-label="My Page">
+          <header class="app-header">
+            <h1 class="brand-wordmark" style="font-size:16px;" data-i18n="myHeader">마이 페이지</h1>
+            <div class="lang-toggle" data-lang-toggle></div>
+          </header>
+          <div style="padding: 14px 16px 24px;">
+            <!-- Persona Profile Card -->
+            <div class="profile-card">
+              <div class="avatar-circle" style="width:46px; height:46px; font-size:18px;">L</div>
+              <div style="flex:1; min-width:0;">
+                <div style="font-size:15px; font-weight:700; display:flex; align-items:center; gap:6px;">
+                  Nguyen Linh (린) <span id="profileFlagWrap"></span>
+                </div>
+                <div style="font-size:12px; color:var(--ink-muted); margin-top:2px;" data-i18n="personaSub">24세 · 서울 거주 유학생 · 1년 차</div>
+              </div>
+            </div>
+
+            <div class="metrics-grid">
+              <div class="metric-tile">
+                <div class="metric-val" id="metricSaved">0</div>
+                <div class="metric-label" data-i18n="metricSaved">저장 장소</div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-val" id="metricBooked">0</div>
+                <div class="metric-label" data-i18n="metricBooked">예약 시뮬레이션</div>
+              </div>
+              <div class="metric-tile">
+                <div class="metric-val" id="metricPoints">120P</div>
+                <div class="metric-label" data-i18n="metricPoints">커뮤니티 포인트</div>
+              </div>
+            </div>
+
+            <div class="section" style="padding:18px 0 0;">
+              <div class="section-head">
+                <h2 class="section-title" data-i18n="savedPlacesTitle">저장한 장소</h2>
+              </div>
+              <div id="mySavedList"></div>
+            </div>
+
+            <div class="section" style="padding:18px 0 0;">
+              <div class="section-head">
+                <h2 class="section-title" data-i18n="myBookingsTitle">예약 시뮬레이션 내역</h2>
+              </div>
+              <div id="myBookingsList"></div>
+            </div>
+
+            <div class="section" style="padding:18px 0 0;">
+              <div class="section-head">
+                <h2 class="section-title" data-i18n="settingsTitle">언어 및 시연 설정</h2>
+              </div>
+              <div class="saved-row" style="cursor:default;">
+                <span style="font-size:13px; font-weight:600;" data-i18n="langSettingLabel">앱 언어 설정</span>
+                <div class="lang-toggle" data-lang-toggle></div>
+              </div>
+              <button class="saved-row" id="replaySplashBtn" type="button">
+                <span style="font-size:13px; font-weight:600; color:var(--celadon);" data-i18n="replaySplash">스플래시 화면 다시 보기</span>
+                <span>&rsaquo;</span>
+              </button>
+            </div>
+
+            <div class="demo-footnote" style="margin-top:16px;">
+              <strong style="color:var(--ink-primary); display:block; margin-bottom:4px;" data-i18n="demoNoteTitle">시연용 프로토타입 안내</strong>
+              <span data-i18n="demoNoteBody">문화콘텐츠경영 · 15조 · K-Life Map (2026.12.18). 본 화면의 장소, 번역, 예약 및 결제 흐름은 UX 시연을 위한 클라이언트 샘플 데이터(Mock Data)로 작동합니다.</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- PUSHED VIEW: PLACE DETAIL & BOOKING -->
+        <section class="pushed-view" id="view-detail" aria-label="Place Detail">
+          <div id="detailRenderArea" style="display:flex; flex-direction:column; min-height:100%;"></div>
+        </section>
+
+        <!-- PUSHED VIEW: REVIEWS & COMMUNITY -->
+        <section class="pushed-view" id="view-community" aria-label="Reviews and Community">
+          <header class="pushed-header">
+            <button class="icon-circle-btn" id="commBackBtn" type="button" aria-label="Back">&lsaquo;</button>
+            <h1 class="pushed-title" data-i18n="commHeader">리뷰 &amp; 커뮤니티</h1>
+            <button class="icon-circle-btn" id="openWriteReviewBtn" type="button" aria-label="Write review">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </button>
+          </header>
+          <div class="segment-tabs">
+            <button class="seg-tab active" data-comm-tab="reviews" type="button" data-i18n="tabReviews">실시간 후기</button>
+            <button class="seg-tab" data-comm-tab="square" type="button" data-i18n="tabSquare">유학생 광장</button>
+          </div>
+          <div id="commActiveTagWrap" style="padding:10px 16px 0; display:none;"></div>
+          <div class="filter-row" id="commFilterRow"></div>
+          <div style="padding: 0 16px 28px;" id="commFeedWrap"></div>
+        </section>
+
+      </div>
+
+      <!-- Fixed 5-Tab Bottom Navigation Bar -->
+      <nav class="bottom-nav" aria-label="Bottom navigation">
+        <button class="nav-btn active" data-nav="home" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+          <span data-i18n="navHome">홈</span>
+        </button>
+        <button class="nav-btn" data-nav="map" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polygon points="16.2 7.8 14 14 7.8 16.2 10 10 16.2 7.8"/></svg>
+          <span data-i18n="navMap">지도</span>
+        </button>
+        <button class="nav-btn" data-nav="booking" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 6v12M16 10h2M16 14h2"/></svg>
+          <span data-i18n="navBooking">예약</span>
+        </button>
+        <button class="nav-btn" data-nav="life" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span data-i18n="navLife">생활정보</span>
+        </button>
+        <button class="nav-btn" data-nav="my" type="button">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c1.5-4 5-6 8-6s6.5 2 8 6"/></svg>
+          <span data-i18n="navMy">마이</span>
+        </button>
+      </nav>
+
+      <!-- MODALS -->
+      <div class="modal-backdrop" id="guideModal">
+        <div class="modal-sheet">
+          <div class="modal-head">
+            <h3 class="modal-title" data-i18n="guideModalTitle">단계별 다국어 예약 가이드</h3>
+            <button class="icon-circle-btn" data-close-modal="guideModal" type="button">&times;</button>
+          </div>
+          <div id="guideModalBody"></div>
+          <button class="btn-celadon" style="width:100%; margin-top:8px;" data-close-modal="guideModal" type="button" data-i18n="confirm">확인</button>
+        </div>
+      </div>
+
+      <div class="modal-backdrop" id="reportModal">
+        <div class="modal-sheet">
+          <div class="modal-head">
+            <h3 class="modal-title" data-i18n="reportModalTitle">정보 수정 제보 (+10P)</h3>
+            <button class="icon-circle-btn" data-close-modal="reportModal" type="button">&times;</button>
+          </div>
+          <form id="reportForm">
+            <label class="field-label" data-i18n="reportTypeLabel">오류 유형 선택</label>
+            <div class="radio-stack">
+              <label class="radio-item"><input type="radio" name="reportType" value="hours" checked /> <span data-i18n="repHours">운영시간 · 휴무일 변경</span></label>
+              <label class="radio-item"><input type="radio" name="reportType" value="price" /> <span data-i18n="repPrice">이용 요금 · 할인 정보 다름</span></label>
+              <label class="radio-item"><input type="radio" name="reportType" value="pay" /> <span data-i18n="repPay">해외 카드 결제 가능 여부 변경</span></label>
+            </div>
+            <label class="field-label" data-i18n="reportNoteLabel">상세 내용</label>
+            <textarea class="field-textarea" id="reportNoteInput" data-i18n-placeholder="reportNotePh" placeholder="예: 화요일이 아니라 월요일 휴무로 변경되었어요."></textarea>
+            <button class="btn-celadon" style="width:100%; margin-top:12px;" type="submit" data-i18n="submitReport">제보 보내기 (+10P)</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="modal-backdrop" id="bookingModal">
+        <div class="modal-sheet">
+          <div class="modal-head">
+            <h3 class="modal-title" data-i18n="bookModalTitle">공식 제휴 예약 연결</h3>
+            <button class="icon-circle-btn" data-close-modal="bookingModal" type="button">&times;</button>
+          </div>
+          <div class="notice-box" style="margin-top:0; margin-bottom:10px;" id="bookModalSummary"></div>
+          <form id="bookingForm">
+            <label class="field-label" data-i18n="bookDateLabel">방문 날짜</label>
+            <input class="field-input" type="date" id="bookDateInput" value="2026-12-20" required />
+            <label class="field-label" data-i18n="bookGuestsLabel">인원</label>
+            <select class="field-select" id="bookGuestsInput">
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+            </select>
+            <p style="font-size:11.5px; color:var(--ink-muted); line-height:1.45; margin:10px 0 12px;" data-i18n="bookMvpNotice">
+              ※ MVP 버전에서는 자체 결제 대신 공식 제휴 예약 페이지로 연결됩니다. 아래 버튼을 누르면 시연용 예약 완료 내역이 [마이] 탭에 저장됩니다.
+            </p>
+            <button class="btn-terracotta" style="width:100%; min-height:44px; font-size:14px;" type="submit" data-i18n="confirmMockBook">시연용 예약 완료하기</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="modal-backdrop" id="writeReviewModal">
+        <div class="modal-sheet">
+          <div class="modal-head">
+            <h3 class="modal-title" data-i18n="writeReviewTitle">후기 작성 (+20P)</h3>
+            <button class="icon-circle-btn" data-close-modal="writeReviewModal" type="button">&times;</button>
+          </div>
+          <form id="writeReviewForm">
+            <label class="field-label" data-i18n="reviewPlaceLabel">방문 장소 태그</label>
+            <select class="field-select" id="reviewPlaceSelect">
+              <option value="gyeongbokgung">#경복궁 · #한복체험</option>
+              <option value="bukchon">#북촌한옥마을 · #다도</option>
+              <option value="gwangjang">#광장시장 · #로컬미식</option>
+              <option value="hangang">#한강공원 · #카약</option>
+            </select>
+            <label class="field-label" data-i18n="reviewRatingLabel">별점</label>
+            <select class="field-select" id="reviewRatingSelect">
+              <option value="5">★★★★★ 5.0</option>
+              <option value="4.5">★★★★☆ 4.5</option>
+              <option value="4">★★★★☆ 4.0</option>
+            </select>
+            <label class="field-label" data-i18n="reviewTextLabel">방문 후기</label>
+            <textarea class="field-textarea" id="reviewTextInput" required data-i18n-placeholder="reviewTextPh" placeholder="교통편, 할인, 해외 카드 결제 팁을 공유해 주세요."></textarea>
+            <button class="btn-celadon" style="width:100%; margin-top:12px;" type="submit" data-i18n="publishReview">후기 등록하기 (+20P)</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="modal-backdrop center" id="qrModal">
+        <div class="modal-sheet" style="max-width:320px; text-align:center;">
+          <div class="modal-head">
+            <h3 class="modal-title">QR 코드 안내</h3>
+            <button class="icon-circle-btn" data-close-modal="qrModal" type="button">&times;</button>
+          </div>
+          <p style="font-size:12.5px; color:var(--ink-muted); line-height:1.5; margin-top:0;">
+            이 <code>index.html</code> 파일을 <strong>Netlify Drop</strong>, <strong>GitHub Pages</strong> 또는 <strong>Vercel</strong>에 업로드한 뒤 발급된 HTTPS 링크를 QR 코드로 생성하면 스마트폰에서 설치 없이 바로 시연할 수 있습니다.
+          </p>
+          <div style="font-size:11px; color:var(--celadon); background:var(--sage); border:1px solid var(--sage-border); border-radius:8px; padding:8px; word-break:break-all; margin:10px 0;" id="currentUrlBox"></div>
+          <button class="btn-celadon" style="width:100%;" data-close-modal="qrModal" type="button">닫기</button>
+        </div>
+      </div>
+
+      <!-- Toast -->
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <script>
+    /* =====================================================================
+       K-Life Map Interactive Prototype — Data & Logic
+       Default language: KR (Korean) | Live switching: KR / EN / VN / CN
+       ===================================================================== */
+    const STORAGE_KEY = 'klife_map_proto_v1';
+
+    /* ---- Inline SVG Helpers (National Flags & Editorial Art) ---- */
+    const FLAG_SVG = {
+      VN: '<svg width="16" height="12" viewBox="0 0 24 16" style="border-radius:2px;vertical-align:-1px;flex-shrink:0;"><rect width="24" height="16" fill="#C83E37"/><polygon points="12,3 13.4,7.2 17.8,7.2 14.2,9.8 15.6,14 12,11.4 8.4,14 9.8,9.8 6.2,7.2 10.6,7.2" fill="#E8C24A"/></svg>',
+      CN: '<svg width="16" height="12" viewBox="0 0 24 16" style="border-radius:2px;vertical-align:-1px;flex-shrink:0;"><rect width="24" height="16" fill="#C83E37"/><polygon points="6,2.8 7,5.8 4.2,4 7.8,4 5,5.8" fill="#E8C24A"/><circle cx="10.2" cy="3.2" r="0.8" fill="#E8C24A"/><circle cx="11.6" cy="4.8" r="0.8" fill="#E8C24A"/><circle cx="11.4" cy="7" r="0.8" fill="#E8C24A"/><circle cx="10" cy="8.5" r="0.8" fill="#E8C24A"/></svg>',
+      BD: '<svg width="16" height="12" viewBox="0 0 24 16" style="border-radius:2px;vertical-align:-1px;flex-shrink:0;"><rect width="24" height="16" fill="#2A5741"/><circle cx="10.5" cy="8" r="4.2" fill="#C83E37"/></svg>',
+      KR: '<svg width="16" height="12" viewBox="0 0 24 16" style="border-radius:2px;border:0.5px solid #D8D4CA;vertical-align:-1px;flex-shrink:0;"><rect width="24" height="16" fill="#FCFBF8"/><path d="M12 4.5a3.5 3.5 0 0 1 0 7a1.75 1.75 0 0 1 0-3.5a1.75 1.75 0 0 0 0-3.5z" fill="#C83E37"/><path d="M12 11.5a3.5 3.5 0 0 1 0-7a1.75 1.75 0 0 1 0 3.5a1.75 1.75 0 0 0 0 3.5z" fill="#1B4B8A"/></svg>'
+    };
+
+    /* Editorial Flat Architectural SVG Thumbnails (Zero broken external URLs) */
+    const PLACE_ART = {
+      /* Replace with <img src="assets/gyeongbokgung.jpg" alt="..." /> if adding real photography */
+      gyeongbokgung: `
+        <svg viewBox="0 0 320 180" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="180" fill="#E9ECE9"/>
+          <path d="M0 132 H320 V180 H0Z" fill="#DED7C8"/>
+          <path d="M0 112 Q70 86 160 104 T320 96 V132 H0Z" fill="#CFD8D2"/>
+          <g transform="translate(54, 48)">
+            <path d="M0 34 Q106 -6 212 34 L196 42 H16Z" fill="#1F565B"/>
+            <path d="M22 42 H190 V86 H22Z" fill="#FCFBF8" stroke="#1F565B" stroke-width="2"/>
+            <rect x="44" y="54" width="22" height="32" fill="#D65A31" opacity="0.85"/>
+            <rect x="95" y="54" width="22" height="32" fill="#D65A31" opacity="0.85"/>
+            <rect x="146" y="54" width="22" height="32" fill="#D65A31" opacity="0.85"/>
+            <line x1="22" y1="54" x2="190" y2="54" stroke="#1F565B" stroke-width="2"/>
+            <rect x="10" y="86" width="192" height="10" fill="#C9C2B3"/>
+          </g>
+        </svg>`,
+      bukchon: `
+        <svg viewBox="0 0 320 180" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="180" fill="#EFECE3"/>
+          <rect x="0" y="130" width="320" height="50" fill="#DDD7CA"/>
+          <path d="M36 92 L106 58 L178 92 Z" fill="#1F565B"/>
+          <rect x="52" y="92" width="110" height="48" fill="#FCFBF8" stroke="#1F565B" stroke-width="1.8"/>
+          <rect x="86" y="106" width="42" height="22" fill="#E4EAE6" stroke="#1F565B" stroke-width="1.2"/>
+          <path d="M168 78 L236 48 L302 78 Z" fill="#466963"/>
+          <rect x="182" y="78" width="106" height="62" fill="#F6F3EC" stroke="#466963" stroke-width="1.8"/>
+          <circle cx="107" cy="144" r="10" fill="#D65A31" opacity="0.8"/>
+        </svg>`,
+      gwangjang: `
+        <svg viewBox="0 0 320 180" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="180" fill="#F2EDE3"/>
+          <rect x="28" y="34" width="264" height="26" rx="4" fill="#1F565B"/>
+          <line x1="28" y1="60" x2="292" y2="60" stroke="#D65A31" stroke-width="4"/>
+          <rect x="44" y="62" width="232" height="82" fill="#FCFBF8" stroke="#C9C2B3" stroke-width="1.5"/>
+          <circle cx="108" cy="108" r="20" fill="#D65A31" opacity="0.82"/>
+          <circle cx="164" cy="104" r="16" fill="#E4EAE6" stroke="#1F565B" stroke-width="1.5"/>
+          <circle cx="216" cy="110" r="18" fill="#7E9A8E" opacity="0.85"/>
+          <rect x="0" y="144" width="320" height="36" fill="#E4EAE6"/>
+        </svg>`,
+      hangang: `
+        <svg viewBox="0 0 320 180" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="180" fill="#E6EAE7"/>
+          <circle cx="242" cy="54" r="24" fill="#D65A31" opacity="0.72"/>
+          <path d="M0 106 C80 96 150 112 320 98 V180 H0Z" fill="#CAD9D6"/>
+          <path d="M0 128 C100 120 200 136 320 124 V180 H0Z" fill="#9BB6B2"/>
+          <path d="M84 128 Q144 142 204 126 Q144 122 84 128 Z" fill="#D65A31"/>
+          <line x1="112" y1="126" x2="178" y2="126" stroke="#FCFBF8" stroke-width="2"/>
+          <path d="M0 98 H320" stroke="#1F565B" stroke-width="1.6" stroke-dasharray="6 4"/>
+        </svg>`,
+      yeouido: `
+        <svg viewBox="0 0 320 180" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="180" fill="#F4EDE8"/>
+          <path d="M0 136 H320 V180 H0Z" fill="#DCE3DF"/>
+          <path d="M36 136 V84 M284 136 V88" stroke="#6E746F" stroke-width="3"/>
+          <circle cx="38" cy="70" r="34" fill="#E8C6BF"/>
+          <circle cx="84" cy="58" r="28" fill="#EFD4CE"/>
+          <circle cx="242" cy="64" r="30" fill="#E8C6BF"/>
+          <circle cx="288" cy="74" r="32" fill="#EFD4CE"/>
+          <path d="M108 136 L152 104 H168 L212 136 Z" fill="#FCFBF8" stroke="#CBD4CE"/>
+        </svg>`,
+      seongsu: `
+        <svg viewBox="0 0 320 180" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="180" fill="#EFEBE2"/>
+          <rect x="44" y="42" width="110" height="104" fill="#B5654D"/>
+          <rect x="60" y="64" width="28" height="36" fill="#FCFBF8"/>
+          <rect x="108" y="64" width="28" height="36" fill="#FCFBF8"/>
+          <rect x="166" y="62" width="110" height="84" fill="#1F565B"/>
+          <rect x="186" y="84" width="70" height="40" fill="#E4EAE6"/>
+          <rect x="0" y="146" width="320" height="34" fill="#D8D4CA"/>
+        </svg>`
+    };
+
+    const BANNER_ARTS = {
+      spring: PLACE_ART.yeouido,
+      summer: PLACE_ART.hangang,
+      autumn: PLACE_ART.bukchon,
+      winter: `
+        <svg viewBox="0 0 320 180" width="100%" height="100%" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+          <rect width="320" height="180" fill="#DFE5E8"/>
+          <path d="M0 140 L90 66 L176 140 Z" fill="#FCFBF8"/>
+          <path d="M110 140 L214 52 L320 140 Z" fill="#EFF3F4"/>
+          <path d="M0 140 H320 V180 H0Z" fill="#CBD4CE"/>
+          <path d="M40 120 L250 176" stroke="#1F565B" stroke-width="2" stroke-dasharray="6 4"/>
+        </svg>`
+    };
+
+    /* ---- Full 4-Language UI Dictionary ---- */
+    const I18N = {
+      KR: {
+        tagline: '한국을 더 가깝게, 문화를 더 깊게',
+        splashEnter: '바로 시작하기',
+        splashFooter: '서울 · 수도권 문화 탐험 플랫폼',
+        searchPlaceholder: '장소, 축제, 생활정보 검색',
+        popularExperiences: '인기 체험 예약',
+        viewAll: '전체 보기',
+        more: '더보기',
+        lifeInfoTitle: '외국인 생활 정보',
+        liveReviewsTitle: '실시간 방문 후기',
+        mapHeader: '서울 · 수도권 문화 지도',
+        myLocation: '내 위치',
+        bookingHeader: '체험 예약 & 명소',
+        lifeHeader: '외국인 생활 정보',
+        myHeader: '마이 페이지',
+        commHeader: '리뷰 & 커뮤니티',
+        navHome: '홈',
+        navMap: '지도',
+        navBooking: '예약',
+        navLife: '생활정보',
+        navMy: '마이',
+        bookShort: '예약',
+        detailBook: '상세 · 예약',
+        officialBook: '공식 예약하기',
+        basePrice: '기본 요금',
+        transportLabel: '교통',
+        hoursLabel: '운영',
+        costLabel: '비용',
+        paymentLabel: '결제',
+        cultureTitle: '문화 배경 & 로컬 팁',
+        beforeBookTitle: '예약 전 확인 사항',
+        beforeBookDesc: '공식 예약 페이지 연결 · 해외 카드 결제 가능 여부 확인 완료',
+        stepGuideBtn: '단계별 다국어 예약 가이드',
+        reportPrompt: '정보가 다른가요?',
+        reportBtn: '정보 수정 제보',
+        recentUpdate: '최근 업데이트',
+        tourApiBasis: '2026.12 · TourAPI 기준',
+        relatedReviews: '연관 방문 후기',
+        viewAllReviews: '후기 전체 보기',
+        seeTranslation: '한국어 번역 보기',
+        showOriginal: '원문 보기',
+        translatedBadge: '번역됨',
+        viewPlace: '장소 보기',
+        tabReviews: '실시간 후기',
+        tabSquare: '유학생 광장',
+        filterAll: '전체',
+        filterSeoul: '서울',
+        filterRating: '별점순',
+        filterPhoto: '사진 후기',
+        mapCatLandmark: '명소',
+        mapCatExp: '체험',
+        mapCatMarket: '시장·음식',
+        mapCatSeason: '계절·산책',
+        bookCatHanbok: '한복·전통',
+        bookCatFood: '미식·로컬',
+        bookCatActivity: '계절·액티비티',
+        sortRec: '추천순',
+        sortPrice: '낮은 가격순',
+        sortRating: '별점순',
+        lifeCatTransport: '교통',
+        lifeCatVisa: '행정·비자',
+        lifeCatFinance: '금융',
+        lifeCatMedical: '의료·생활',
+        checklistProgress: '완료한 체크리스트',
+        lifeVerifyNotice: '행정·비자 정보는 공식 기관 자료 기준 검수(시연용 샘플 데이터).',
+        personaSub: '24세 · 서울 거주 유학생 · 1년 차',
+        metricSaved: '저장 장소',
+        metricBooked: '예약 시뮬레이션',
+        metricPoints: '커뮤니티 포인트',
+        savedPlacesTitle: '저장한 장소',
+        myBookingsTitle: '예약 시뮬레이션 내역',
+        settingsTitle: '언어 및 시연 설정',
+        langSettingLabel: '앱 언어 설정',
+        replaySplash: '스플래시 화면 다시 보기',
+        demoNoteTitle: '시연용 프로토타입 안내',
+        demoNoteBody: '문화콘텐츠경영 · 15조 · K-Life Map (2026.12.18). 본 화면의 장소, 번역, 예약 및 결제 흐름은 UX 시연을 위한 클라이언트 샘플 데이터(Mock Data)로 작동합니다.',
+        emptySaved: '아직 저장한 장소가 없습니다. 상세 화면에서 북마크해 보세요.',
+        emptyBooked: '예약 시뮬레이션 내역이 없습니다.',
+        guideModalTitle: '단계별 다국어 예약 가이드',
+        reportModalTitle: '정보 수정 제보 (+10P)',
+        reportTypeLabel: '오류 유형 선택',
+        repHours: '운영시간 · 휴무일 변경',
+        repPrice: '이용 요금 · 할인 정보 다름',
+        repPay: '해외 카드 결제 가능 여부 변경',
+        reportNoteLabel: '상세 내용',
+        reportNotePh: '예: 화요일이 아니라 월요일 휴무로 변경되었어요.',
+        submitReport: '제보 보내기 (+10P)',
+        bookModalTitle: '공식 제휴 예약 연결',
+        bookDateLabel: '방문 날짜',
+        bookGuestsLabel: '인원',
+        bookMvpNotice: '※ MVP 버전에서는 자체 결제 대신 공식 제휴 예약 페이지로 연결됩니다. 아래 버튼을 누르면 시연용 예약 완료 내역이 [마이] 탭에 저장됩니다.',
+        confirmMockBook: '시연용 예약 완료하기',
+        writeReviewTitle: '후기 작성 (+20P)',
+        reviewPlaceLabel: '방문 장소 태그',
+        reviewRatingLabel: '별점',
+        reviewTextLabel: '방문 후기',
+        reviewTextPh: '교통편, 할인, 해외 카드 결제 팁을 공유해 주세요.',
+        publishReview: '후기 등록하기 (+20P)',
+        confirm: '확인',
+        commentPh: '댓글을 입력하세요...',
+        send: '등록',
+        toastSaved: '저장 장소에 추가되었습니다.',
+        toastUnsaved: '저장을 해제했습니다.',
+        toastReportOk: '제보 완료! +10P 적립되었습니다.',
+        toastReviewOk: '후기 등록 완료! +20P 적립되었습니다.',
+        toastBookOk: '예약 시뮬레이션이 저장되었습니다.',
+        toastCopied: '링크가 복사되었습니다.',
+        toastLoc: '현재 위치(안국역 · 종로구)를 표시했습니다.',
+        badgeForeignCard: 'Foreign Card OK',
+        badgeMultilang: '다국어 지원',
+        badgeStudent: '유학생 할인',
+        qLandmark: '관광·명소',
+        qHanbok: '한복·체험',
+        qLife: '교통·생활',
+        qComm: '커뮤니티',
+        qNear: '내 주변',
+        placesCountSuffix: '곳'
+      },
+      EN: {
+        tagline: 'Korea Closer, Culture Deeper',
+        splashEnter: 'Get Started',
+        splashFooter: 'Seoul & Capital Area Cultural Explorer',
+        searchPlaceholder: 'Search places, festivals, life tips',
+        popularExperiences: 'Popular Experiences',
+        viewAll: 'View all',
+        more: 'More',
+        lifeInfoTitle: 'Foreign Life Guide',
+        liveReviewsTitle: 'Live Visitor Reviews',
+        mapHeader: 'Seoul Cultural Map',
+        myLocation: 'My location',
+        bookingHeader: 'Experiences & Places',
+        lifeHeader: 'Life Guide',
+        myHeader: 'My Page',
+        commHeader: 'Reviews & Community',
+        navHome: 'Home',
+        navMap: 'Map',
+        navBooking: 'Book',
+        navLife: 'Life',
+        navMy: 'My',
+        bookShort: 'Book',
+        detailBook: 'Details · Book',
+        officialBook: 'Official Booking',
+        basePrice: 'From',
+        transportLabel: 'Transit',
+        hoursLabel: 'Hours',
+        costLabel: 'Price',
+        paymentLabel: 'Payment',
+        cultureTitle: 'Cultural Context & Local Tip',
+        beforeBookTitle: 'Before You Book',
+        beforeBookDesc: 'Links to official partner page · Foreign card payment checked',
+        stepGuideBtn: 'Step-by-step booking guide',
+        reportPrompt: 'Info looks outdated?',
+        reportBtn: 'Report edit',
+        recentUpdate: 'Updated',
+        tourApiBasis: '2026.12 · TourAPI',
+        relatedReviews: 'Related Reviews',
+        viewAllReviews: 'See all reviews',
+        seeTranslation: 'See translation',
+        showOriginal: 'Show original',
+        translatedBadge: 'Translated',
+        viewPlace: 'View place',
+        tabReviews: 'All Reviews',
+        tabSquare: 'Student Square',
+        filterAll: 'All',
+        filterSeoul: 'Seoul',
+        filterRating: 'Top rated',
+        filterPhoto: 'With photo',
+        mapCatLandmark: 'Landmarks',
+        mapCatExp: 'Experiences',
+        mapCatMarket: 'Markets',
+        mapCatSeason: 'Seasonal',
+        bookCatHanbok: 'Hanbok & Craft',
+        bookCatFood: 'Local Food',
+        bookCatActivity: 'Seasonal',
+        sortRec: 'Recommended',
+        sortPrice: 'Lowest price',
+        sortRating: 'Top rated',
+        lifeCatTransport: 'Transit',
+        lifeCatVisa: 'ARC & Visa',
+        lifeCatFinance: 'Banking',
+        lifeCatMedical: 'Health & Living',
+        checklistProgress: 'Checklist progress',
+        lifeVerifyNotice: 'Visa & admin guides reviewed against official sources (demo sample).',
+        personaSub: 'Age 24 · Int’l student in Seoul · Year 1',
+        metricSaved: 'Saved',
+        metricBooked: 'Mock Bookings',
+        metricPoints: 'Points',
+        savedPlacesTitle: 'Saved Places',
+        myBookingsTitle: 'Mock Booking History',
+        settingsTitle: 'Language & Demo',
+        langSettingLabel: 'App language',
+        replaySplash: 'Replay Splash Screen',
+        demoNoteTitle: 'Interactive Prototype Notice',
+        demoNoteBody: 'Cultural Contents Management · Team 15 · K-Life Map (2026.12.18). Places, translations, bookings, and payment guides run on client-side mock data for UX evaluation.',
+        emptySaved: 'No saved places yet. Bookmark any place from its detail page.',
+        emptyBooked: 'No mock bookings recorded yet.',
+        guideModalTitle: 'Foreign-Card Booking Guide',
+        reportModalTitle: 'Report Info Edit (+10P)',
+        reportTypeLabel: 'Select issue type',
+        repHours: 'Opening hours / closed day changed',
+        repPrice: 'Price or student discount mismatch',
+        repPay: 'Foreign card availability changed',
+        reportNoteLabel: 'Details',
+        reportNotePh: 'e.g., Closed day changed from Tue to Mon.',
+        submitReport: 'Submit Report (+10P)',
+        bookModalTitle: 'Official Partner Booking',
+        bookDateLabel: 'Visit date',
+        bookGuestsLabel: 'Guests',
+        bookMvpNotice: '※ In MVP mode, bookings link out to official partners. Clicking below records a simulated booking in My Page.',
+        confirmMockBook: 'Complete Demo Booking',
+        writeReviewTitle: 'Write Review (+20P)',
+        reviewPlaceLabel: 'Place tag',
+        reviewRatingLabel: 'Rating',
+        reviewTextLabel: 'Your review',
+        reviewTextPh: 'Share transit, discount, or foreign card tips.',
+        publishReview: 'Publish Review (+20P)',
+        confirm: 'OK',
+        commentPh: 'Write a comment...',
+        send: 'Post',
+        toastSaved: 'Added to saved places.',
+        toastUnsaved: 'Removed from saved.',
+        toastReportOk: 'Report sent! +10P earned.',
+        toastReviewOk: 'Review posted! +20P earned.',
+        toastBookOk: 'Mock booking saved to My Page.',
+        toastCopied: 'Link copied.',
+        toastLoc: 'Showing mock location (Anguk Stn · Jongno-gu).',
+        badgeForeignCard: 'Foreign Card OK',
+        badgeMultilang: 'Multilingual',
+        badgeStudent: 'Student Discount',
+        qLandmark: 'Landmarks',
+        qHanbok: 'Hanbok',
+        qLife: 'Life Guide',
+        qComm: 'Community',
+        qNear: 'Near me',
+        placesCountSuffix: ' places'
+      },
+      VN: {
+        tagline: 'Đưa Hàn Quốc lại gần hơn, hiểu văn hóa sâu hơn',
+        splashEnter: 'Bắt đầu ngay',
+        splashFooter: 'Nền tảng khám phá văn hóa Seoul & vùng thủ đô',
+        searchPlaceholder: 'Tìm địa điểm, lễ hội, thông tin sống',
+        popularExperiences: 'Trải nghiệm đặt chỗ nổi bật',
+        viewAll: 'Xem tất cả',
+        more: 'Xem thêm',
+        lifeInfoTitle: 'Thông tin đời sống',
+        liveReviewsTitle: 'Đánh giá mới nhất',
+        mapHeader: 'Bản đồ văn hóa Seoul',
+        myLocation: 'Vị trí của tôi',
+        bookingHeader: 'Đặt trải nghiệm & Địa điểm',
+        lifeHeader: 'Thông tin đời sống',
+        myHeader: 'Trang cá nhân',
+        commHeader: 'Đánh giá & Cộng đồng',
+        navHome: 'Trang chủ',
+        navMap: 'Bản đồ',
+        navBooking: 'Đặt chỗ',
+        navLife: 'Đời sống',
+        navMy: 'Cá nhân',
+        bookShort: 'Đặt',
+        detailBook: 'Chi tiết · Đặt',
+        officialBook: 'Đặt chính thức',
+        basePrice: 'Giá từ',
+        transportLabel: 'Đi lại',
+        hoursLabel: 'Giờ mở',
+        costLabel: 'Chi phí',
+        paymentLabel: 'Thanh toán',
+        cultureTitle: 'Bối cảnh văn hóa & Mẹo địa phương',
+        beforeBookTitle: 'Lưu ý trước khi đặt',
+        beforeBookDesc: 'Liên kết trang đối tác chính thức · Đã kiểm tra thẻ quốc tế',
+        stepGuideBtn: 'Hướng dẫn đặt chỗ từng bước',
+        reportPrompt: 'Thông tin chưa chính xác?',
+        reportBtn: 'Báo lỗi thông tin',
+        recentUpdate: 'Cập nhật gần nhất',
+        tourApiBasis: '2026.12 · Theo TourAPI',
+        relatedReviews: 'Đánh giá liên quan',
+        viewAllReviews: 'Xem tất cả đánh giá',
+        seeTranslation: 'Xem bản dịch',
+        showOriginal: 'Xem bản gốc',
+        translatedBadge: 'Đã dịch',
+        viewPlace: 'Xem địa điểm',
+        tabReviews: 'Đánh giá thực tế',
+        tabSquare: 'Góc du học sinh',
+        filterAll: 'Tất cả',
+        filterSeoul: 'Seoul',
+        filterRating: 'Điểm cao',
+        filterPhoto: 'Có ảnh',
+        mapCatLandmark: 'Địa điểm',
+        mapCatExp: 'Trải nghiệm',
+        mapCatMarket: 'Chợ · Ẩm thực',
+        mapCatSeason: 'Theo mùa',
+        bookCatHanbok: 'Hanbok · Truyền thống',
+        bookCatFood: 'Ẩm thực địa phương',
+        bookCatActivity: 'Hoạt động mùa',
+        sortRec: 'Đề xuất',
+        sortPrice: 'Giá thấp nhất',
+        sortRating: 'Điểm cao nhất',
+        lifeCatTransport: 'Giao thông',
+        lifeCatVisa: 'ARC & Visa',
+        lifeCatFinance: 'Ngân hàng',
+        lifeCatMedical: 'Y tế & Đời sống',
+        checklistProgress: 'Tiến độ checklist',
+        lifeVerifyNotice: 'Thông tin hành chính/visa kiểm duyệt theo nguồn chính thức (dữ liệu mẫu).',
+        personaSub: '24 tuổi · Du học sinh tại Seoul · Năm 1',
+        metricSaved: 'Đã lưu',
+        metricBooked: 'Đặt thử',
+        metricPoints: 'Điểm thưởng',
+        savedPlacesTitle: 'Địa điểm đã lưu',
+        myBookingsTitle: 'Lịch sử đặt chỗ mô phỏng',
+        settingsTitle: 'Ngôn ngữ & Cài đặt demo',
+        langSettingLabel: 'Ngôn ngữ ứng dụng',
+        replaySplash: 'Xem lại màn hình chào',
+        demoNoteTitle: 'Lưu ý bản demo tương tác',
+        demoNoteBody: 'Quản trị Nội dung Văn hóa · Nhóm 15 · K-Life Map (18/12/2026). Dữ liệu địa điểm, dịch thuật và đặt chỗ chạy bằng dữ liệu mẫu (Mock Data) để trình diễn UX.',
+        emptySaved: 'Chưa có địa điểm nào được lưu.',
+        emptyBooked: 'Chưa có lượt đặt mô phỏng nào.',
+        guideModalTitle: 'Hướng dẫn đặt chỗ thẻ quốc tế',
+        reportModalTitle: 'Báo lỗi thông tin (+10P)',
+        reportTypeLabel: 'Chọn loại lỗi',
+        repHours: 'Đổi giờ mở cửa / ngày nghỉ',
+        repPrice: 'Sai giá vé / ưu đãi sinh viên',
+        repPay: 'Thay đổi hỗ trợ thẻ quốc tế',
+        reportNoteLabel: 'Chi tiết',
+        reportNotePh: 'Ví dụ: Ngày nghỉ đổi từ thứ Ba sang thứ Hai.',
+        submitReport: 'Gửi báo lỗi (+10P)',
+        bookModalTitle: 'Chuyển trang đặt chính thức',
+        bookDateLabel: 'Ngày tham quan',
+        bookGuestsLabel: 'Số khách',
+        bookMvpNotice: '※ Ở bản MVP, đặt chỗ sẽ liên kết sang trang chính thức của đối tác. Nhấn dưới đây để lưu lịch sử đặt mô phỏng vào mục Cá nhân.',
+        confirmMockBook: 'Hoàn tất đặt mô phỏng',
+        writeReviewTitle: 'Viết đánh giá (+20P)',
+        reviewPlaceLabel: 'Tag địa điểm',
+        reviewRatingLabel: 'Số sao',
+        reviewTextLabel: 'Nội dung đánh giá',
+        reviewTextPh: 'Chia sẻ mẹo đi lại, giảm giá, thanh toán thẻ quốc tế.',
+        publishReview: 'Đăng đánh giá (+20P)',
+        confirm: 'Xác nhận',
+        commentPh: 'Viết bình luận...',
+        send: 'Gửi',
+        toastSaved: 'Đã lưu địa điểm.',
+        toastUnsaved: 'Đã bỏ lưu.',
+        toastReportOk: 'Đã gửi báo lỗi! +10P.',
+        toastReviewOk: 'Đã đăng đánh giá! +20P.',
+        toastBookOk: 'Đã lưu lượt đặt mô phỏng.',
+        toastCopied: 'Đã sao chép liên kết.',
+        toastLoc: 'Đang hiển thị vị trí mẫu (ga Anguk · Jongno-gu).',
+        badgeForeignCard: 'Foreign Card OK',
+        badgeMultilang: 'Đa ngôn ngữ',
+        badgeStudent: 'Ưu đãi SV',
+        qLandmark: 'Địa điểm',
+        qHanbok: 'Hanbok',
+        qLife: 'Đời sống',
+        qComm: 'Cộng đồng',
+        qNear: 'Quanh tôi',
+        placesCountSuffix: ' địa điểm'
+      },
+      CN: {
+        tagline: '让韩国更近，让文化更深',
+        splashEnter: '立即开始',
+        splashFooter: '首尔·首都圈文化探索平台',
+        searchPlaceholder: '搜索景点、庆典、生活信息',
+        popularExperiences: '热门体验预约',
+        viewAll: '查看全部',
+        more: '更多',
+        lifeInfoTitle: '外国人生活指南',
+        liveReviewsTitle: '实时探访评价',
+        mapHeader: '首尔·首都圈文化地图',
+        myLocation: '我的位置',
+        bookingHeader: '体验预约与景点',
+        lifeHeader: '生活指南',
+        myHeader: '我的',
+        commHeader: '评价与社区',
+        navHome: '首页',
+        navMap: '地图',
+        navBooking: '预约',
+        navLife: '生活',
+        navMy: '我的',
+        bookShort: '预约',
+        detailBook: '详情 · 预约',
+        officialBook: '前往官方预约',
+        basePrice: '起价',
+        transportLabel: '交通',
+        hoursLabel: '营业',
+        costLabel: '费用',
+        paymentLabel: '支付',
+        cultureTitle: '文化背景与本地贴士',
+        beforeBookTitle: '预约前须知',
+        beforeBookDesc: '跳转官方合作页面 · 已核实支持海外卡支付',
+        stepGuideBtn: '多语言分步预约指南',
+        reportPrompt: '信息有误吗？',
+        reportBtn: '反馈修改',
+        recentUpdate: '最近更新',
+        tourApiBasis: '2026.12 · TourAPI 标准',
+        relatedReviews: '相关评价',
+        viewAllReviews: '查看全部评价',
+        seeTranslation: '查看翻译',
+        showOriginal: '查看原文',
+        translatedBadge: '已翻译',
+        viewPlace: '查看地点',
+        tabReviews: '实时评价',
+        tabSquare: '留学生广场',
+        filterAll: '全部',
+        filterSeoul: '首尔',
+        filterRating: '按评分',
+        filterPhoto: '有图评价',
+        mapCatLandmark: '景点',
+        mapCatExp: '体验',
+        mapCatMarket: '市场·美食',
+        mapCatSeason: '季节·散步',
+        bookCatHanbok: '韩服·传统',
+        bookCatFood: '本地美食',
+        bookCatActivity: '季节活动',
+        sortRec: '推荐排序',
+        sortPrice: '价格从低到高',
+        sortRating: '评分从高到低',
+        lifeCatTransport: '交通',
+        lifeCatVisa: '行政·签证',
+        lifeCatFinance: '金融',
+        lifeCatMedical: '医疗·生活',
+        checklistProgress: '已完成清单',
+        lifeVerifyNotice: '签证与行政信息参照官方资料审校（演示示例数据）。',
+        personaSub: '24岁 · 首尔留学生 · 第1年',
+        metricSaved: '收藏地点',
+        metricBooked: '模拟预约',
+        metricPoints: '社区积分',
+        savedPlacesTitle: '已收藏地点',
+        myBookingsTitle: '模拟预约记录',
+        settingsTitle: '语言与演示设置',
+        langSettingLabel: '应用语言',
+        replaySplash: '重播启动页',
+        demoNoteTitle: '演示原型说明',
+        demoNoteBody: '文化内容经营 · 第15组 · K-Life Map (2026.12.18)。本原型的地点、翻译、预约与支付流程均采用前端示例数据(Mock Data)。',
+        emptySaved: '暂无收藏地点。',
+        emptyBooked: '暂无模拟预约记录。',
+        guideModalTitle: '海外卡分步预约指南',
+        reportModalTitle: '信息纠错反馈 (+10P)',
+        reportTypeLabel: '选择错误类型',
+        repHours: '营业时间·公休日变更',
+        repPrice: '费用或学生优惠不符',
+        repPay: '海外卡支付状态变更',
+        reportNoteLabel: '详细说明',
+        reportNotePh: '例：公休日已从周二改为周一。',
+        submitReport: '提交反馈 (+10P)',
+        bookModalTitle: '跳转官方合作预约',
+        bookDateLabel: '访问日期',
+        bookGuestsLabel: '人数',
+        bookMvpNotice: '※ MVP阶段不自建支付，跳转至合作方官方页面。点击下方按钮将在“我的”保存模拟预约记录。',
+        confirmMockBook: '完成演示预约',
+        writeReviewTitle: '发布评价 (+20P)',
+        reviewPlaceLabel: '地点标签',
+        reviewRatingLabel: '评分',
+        reviewTextLabel: '评价内容',
+        reviewTextPh: '分享交通、优惠与海外卡支付贴士。',
+        publishReview: '发布评价 (+20P)',
+        confirm: '确认',
+        commentPh: '写下评论...',
+        send: '发送',
+        toastSaved: '已收藏该地点。',
+        toastUnsaved: '已取消收藏。',
+        toastReportOk: '反馈成功！+10P。',
+        toastReviewOk: '评价已发布！+20P。',
+        toastBookOk: '已保存模拟预约记录。',
+        toastCopied: '链接已复制。',
+        toastLoc: '已定位至示例位置（安国站·钟路区）。',
+        badgeForeignCard: 'Foreign Card OK',
+        badgeMultilang: '多语言支持',
+        badgeStudent: '学生优惠',
+        qLandmark: '景点',
+        qHanbok: '韩服体验',
+        qLife: '生活指南',
+        qComm: '社区',
+        qNear: '附近',
+        placesCountSuffix: ' 个地点'
+      }
+    };
+
+    const SEASON_BANNERS = [
+      {
+        id: 'spring', placeId: 'yeouido', kicker: 'SPRING PICK',
+        title: { KR: '여의도 벚꽃 명소 Top 5', EN: 'Yeouido Cherry Blossom Top 5', VN: 'Top 5 điểm ngắm hoa anh đào Yeouido', CN: '汝矣岛樱花 Top 5' },
+        sub: { KR: '지하철 출구 · 혼잡 시간 안내', EN: 'Subway exits & crowd tips', VN: 'Lối ra tàu điện & giờ vắng khách', CN: '地铁出口与错峰提示' }
+      },
+      {
+        id: 'summer', placeId: 'hangang', kicker: 'SUMMER PICK',
+        title: { KR: '유명산 계곡 · 한강 카약', EN: 'Summer Valley & Han River Kayak', VN: 'Suối mùa hè & chèo kayak sông Hàn', CN: '夏季溪谷与汉江皮划艇' },
+        sub: { KR: '선셋 타임 예약 · 해외 카드 가능', EN: 'Sunset slots · Foreign card OK', VN: 'Khung hoàng hôn · Hỗ trợ thẻ quốc tế', CN: '日落场次 · 支持海外卡' }
+      },
+      {
+        id: 'autumn', placeId: 'bukchon', kicker: 'AUTUMN PICK',
+        title: { KR: '북촌 · 남산 단풍 산책', EN: 'Bukchon & Namsan Foliage Walk', VN: 'Dạo mùa lá đỏ Bukchon & Namsan', CN: '北村·南山红叶散步' },
+        sub: { KR: '전통 골목과 도보 코스 추천', EN: 'Calm hanok lanes & walking route', VN: 'Lộ trình đi bộ ngắm làng cổ', CN: '韩屋小巷步行路线' }
+      },
+      {
+        id: 'winter', placeId: 'gyeongbokgung', kicker: 'WINTER PICK',
+        title: { KR: '서울 근교 스키 · 겨울 야경', EN: 'Winter Ski & Seoul Night Views', VN: 'Trượt tuyết & Seoul về đêm', CN: '首尔近郊滑雪与冬日夜景' },
+        sub: { KR: '방한 팁 · 셔틀버스 정류장 안내', EN: 'Cold-weather tips & shuttle stops', VN: 'Mẹo giữ ấm & trạm xe đưa đón', CN: '保暖贴士与接驳车指南' }
+      }
+    ];
+
+    const PLACES = [
+      {
+        id: 'gyeongbokgung', art: 'gyeongbokgung', tag: '#경복궁',
+        mapCat: 'exp', bookCats: ['hanbok'], x: 146, y: 112,
+        priceNum: 15000, rating: 4.8, reviewsCount: 124,
+        badges: ['foreignCard', 'multilang', 'student'],
+        title: { KR: '경복궁 한복 체험', EN: 'Gyeongbokgung Hanbok Experience', VN: 'Trải nghiệm Hanbok Gyeongbokgung', CN: '景福宫韩服体验' },
+        district: { KR: '종로구 삼청로', EN: 'Samcheong-ro, Jongno', VN: 'Samcheong-ro, Jongno', CN: '钟路区三清路' },
+        catLabel: { KR: 'TRADITIONAL EXPERIENCE', EN: 'TRADITIONAL EXPERIENCE', VN: 'TRẢI NGHIỆM TRUYỀN THỐNG', CN: '传统文化体验' },
+        transit: { KR: '안국역 1번 출구 도보 5분', EN: 'Anguk Stn Exit 1, 5 min walk', VN: 'Ga Anguk cửa 1, đi bộ 5 phút', CN: '安国站1号出口步行5分钟' },
+        hours: { KR: '09:00–18:00 (화요일 휴무)', EN: '09:00–18:00 (Closed Tue)', VN: '09:00–18:00 (Nghỉ thứ Ba)', CN: '09:00–18:00 (周二休)' },
+        cost: { KR: '15,000원~ (2시간 기준, 학생증 10%)', EN: 'From 15,000 KRW (2h · 10% student off)', VN: 'Từ 15.000 KRW (2 giờ · giảm 10% SV)', CN: '15,000韩元起 (2小时·学生证9折)' },
+        payment: { KR: 'Visa · Mastercard · Apple Pay · 현금', EN: 'Visa · Mastercard · Apple Pay · Cash', VN: 'Visa · Mastercard · Apple Pay · Tiền mặt', CN: 'Visa · Mastercard · Apple Pay · 现金' },
+        culture: {
+          KR: '한복 착용 시 경복궁·창덕궁 입장료가 무료입니다. 평일 오전 10시 전 방문하면 대기 없이 사진 촬영하기 좋습니다.',
+          EN: 'Wearing hanbok grants free admission to Gyeongbokgung and Changdeokgung Palaces. Weekday mornings before 10 AM are quietest for photos.',
+          VN: 'Mặc Hanbok được miễn phí vé vào cung Gyeongbokgung và Changdeokgung. Đi sáng ngày thường trước 10h sẽ vắng khách hơn.',
+          CN: '穿韩服可免费进入景福宫和昌德宫。工作日上午10点前拍照人最少。'
+        }
+      },
+      {
+        id: 'bukchon', art: 'bukchon', tag: '#북촌한옥마을',
+        mapCat: 'landmark', bookCats: ['hanbok'], x: 174, y: 90,
+        priceNum: 22000, rating: 4.9, reviewsCount: 89,
+        badges: ['multilang', 'foreignCard'],
+        title: { KR: '북촌 다도 체험', EN: 'Bukchon Tea Ceremony', VN: 'Trải nghiệm trà đạo Bukchon', CN: '北村茶道体验' },
+        district: { KR: '종로구 북촌로', EN: 'Bukchon-ro, Jongno', VN: 'Bukchon-ro, Jongno', CN: '钟路区北村路' },
+        catLabel: { KR: 'HERITAGE & TEA', EN: 'HERITAGE & TEA', VN: 'DI SẢN & TRÀ ĐẠO', CN: '传统与茶文化' },
+        transit: { KR: '안국역 2번 출구 도보 7분', EN: 'Anguk Stn Exit 2, 7 min walk', VN: 'Ga Anguk cửa 2, đi bộ 7 phút', CN: '安国站2号出口步行7分钟' },
+        hours: { KR: '10:00–19:00 (연중무휴)', EN: '10:00–19:00 (Open daily)', VN: '10:00–19:00 (Mở hàng ngày)', CN: '10:00–19:00 (全年无休)' },
+        cost: { KR: '22,000원~ (다과 포함)', EN: 'From 22,000 KRW (incl. sweets)', VN: 'Từ 22.000 KRW (kèm bánh trà)', CN: '22,000韩元起 (含茶点)' },
+        payment: { KR: 'Visa · Mastercard · 카카오페이', EN: 'Visa · Mastercard · KakaoPay', VN: 'Visa · Mastercard · KakaoPay', CN: 'Visa · Mastercard · KakaoPay' },
+        culture: {
+          KR: '실제 주민이 거주하는 한옥 골목이므로 조용히 관람하는 에티켓이 중요합니다. 하동 녹차와 전통 유과를 함께 맛볼 수 있습니다.',
+          EN: 'Bukchon is a living residential neighborhood—keep voices low in the alleys. Taste Hadong green tea paired with traditional sweets.',
+          VN: 'Bukchon là khu dân cư đang sinh sống nên cần giữ yên lặng. Bạn sẽ được thưởng thức trà xanh Hadong kèm bánh truyền thống.',
+          CN: '北村有居民实际居住，小巷内请保持安静。体验包含河东绿茶与传统茶果。'
+        }
+      },
+      {
+        id: 'gwangjang', art: 'gwangjang', tag: '#광장시장',
+        mapCat: 'market', bookCats: ['food'], x: 204, y: 146,
+        priceNum: 18000, rating: 4.7, reviewsCount: 215,
+        badges: ['student'],
+        title: { KR: '광장시장 로컬 미식 투어', EN: 'Gwangjang Market Food Tour', VN: 'Tour ẩm thực chợ Gwangjang', CN: '广藏市场本地美食之旅' },
+        district: { KR: '종로구 창경궁로', EN: 'Changgyeonggung-ro, Jongno', VN: 'Changgyeonggung-ro, Jongno', CN: '钟路区昌庆宫路' },
+        catLabel: { KR: 'LOCAL MARKET', EN: 'LOCAL MARKET', VN: 'CHỢ TRUYỀN THỐNG', CN: '传统市场' },
+        transit: { KR: '종로5가역 8번 출구 도보 3분', EN: 'Jongno 5-ga Stn Exit 8, 3 min', VN: 'Ga Jongno 5-ga cửa 8, 3 phút', CN: '钟路5街站8号出口步行3分钟' },
+        hours: { KR: '09:00–22:00 (일부 점포 일요일 휴무)', EN: '09:00–22:00 (Some closed Sun)', VN: '09:00–22:00 (Vài sạp nghỉ CN)', CN: '09:00–22:00 (部分周日休)' },
+        cost: { KR: '18,000원~ (먹거리 시식 포함)', EN: 'From 18,000 KRW (tastings incl.)', VN: 'Từ 18.000 KRW (gồm món thử)', CN: '18,000韩元起 (含品尝)' },
+        payment: { KR: '소액 현금 권장 · 투어 예약은 카드 가능', EN: 'Small cash for stalls · Card for tour', VN: 'Khuyên mang tiền mặt lẻ · Tour trả thẻ', CN: '建议备零钱 · 预约支持刷卡' },
+        culture: {
+          KR: '100년 넘은 상설 전통시장입니다. 빈대떡·마약김밥·육회는 소량 현금이나 T-money로 간편하게 결제하는 노점이 많습니다.',
+          EN: 'Over a century old, Gwangjang Market is best explored with small cash or T-money for mung bean pancakes and gimbap stalls.',
+          VN: 'Chợ truyền thống hơn 100 năm tuổi. Nên mang tiền mặt lẻ hoặc thẻ T-money để mua bánh đậu xanh, kimbap tiện lợi.',
+          CN: '拥有百年历史的传统市场，绿豆煎饼与麻药紫菜包饭摊位多支持小额现金或T-money。'
+        }
+      },
+      {
+        id: 'hangang', art: 'hangang', tag: '#한강공원',
+        mapCat: 'season', bookCats: ['activity'], x: 326, y: 238,
+        priceNum: 25000, rating: 4.8, reviewsCount: 94,
+        badges: ['foreignCard'],
+        title: { KR: '한강 노을 카약 체험', EN: 'Han River Sunset Kayak', VN: 'Chèo kayak hoàng hôn sông Hàn', CN: '汉江日落皮划艇' },
+        district: { KR: '광진구 뚝섬', EN: 'Ttukseom, Gwangjin', VN: 'Ttukseom, Gwangjin', CN: '广津区纛岛' },
+        catLabel: { KR: 'SEASONAL ACTIVITY', EN: 'SEASONAL ACTIVITY', VN: 'HOẠT ĐỘNG THEO MÙA', CN: '季节活动' },
+        transit: { KR: '자양역(뚝섬한강공원) 2번 출구', EN: 'Jayang Stn (Ttukseom Park) Exit 2', VN: 'Ga Jayang (Công viên Ttukseom) cửa 2', CN: '紫阳站(纛岛汉江公园)2号口' },
+        hours: { KR: '10:00–20:00 (기상 악화 시 휴장)', EN: '10:00–20:00 (Weather permitting)', VN: '10:00–20:00 (Tùy thời tiết)', CN: '10:00–20:00 (恶劣天气停开)' },
+        cost: { KR: '25,000원~ (구명조끼 포함)', EN: 'From 25,000 KRW (life vest incl.)', VN: 'Từ 25.000 KRW (gồm áo phao)', CN: '25,000韩元起 (含救生衣)' },
+        payment: { KR: 'Visa · Mastercard · 해외 결제 가능', EN: 'Visa · Mastercard · Int’l cards OK', VN: 'Visa · Mastercard · Thẻ quốc tế', CN: 'Visa · Mastercard · 支持海外卡' },
+        culture: {
+          KR: '해 질 녘 서울의 스카이라인을 물 위에서 감상할 수 있습니다. 체험 후 편의점 한강 라면을 즐기는 것이 대표 로컬 코스입니다.',
+          EN: 'Paddle along the skyline at golden hour, then try instant ramyeon by the river convenience store like local students.',
+          VN: 'Chèo thuyền ngắm hoàng hôn Seoul, sau đó ăn mì gói bên bờ sông Hàn đúng kiểu sinh viên địa phương.',
+          CN: '日落时分在水上欣赏首尔天际线，结束后在便利店煮汉江拉面是经典体验。'
+        }
+      },
+      {
+        id: 'yeouido', art: 'yeouido', tag: '#여의도벚꽃길',
+        mapCat: 'season', bookCats: [], x: 76, y: 242,
+        priceNum: 0, rating: 4.9, reviewsCount: 162,
+        badges: ['multilang'],
+        title: { KR: '여의도 벚꽃길', EN: 'Yeouido Cherry Blossom Road', VN: 'Đường hoa anh đào Yeouido', CN: '汝矣岛樱花路' },
+        district: { KR: '영등포구 여의서로', EN: 'Yeouiseo-ro, Yeongdeungpo', VN: 'Yeouiseo-ro, Yeongdeungpo', CN: '永登浦区汝矣西路' },
+        catLabel: { KR: 'SEASONAL LANDMARK', EN: 'SEASONAL LANDMARK', VN: 'ĐIỂM ĐẾN THEO MÙA', CN: '季节地标' },
+        transit: { KR: '국회의사당역 1번 출구 도보 5분', EN: 'National Assembly Stn Exit 1, 5 min', VN: 'Ga Quốc hội cửa 1, đi bộ 5 phút', CN: '国会议事堂站1号出口步行5分钟' },
+        hours: { KR: '상시 개방 (야간 조명 ~22:00)', EN: 'Open 24h (Lights until 22:00)', VN: 'Mở 24h (Đèn tới 22:00)', CN: '全天开放 (夜景灯至22:00)' },
+        cost: { KR: '무료', EN: 'Free admission', VN: 'Miễn phí', CN: '免费' },
+        payment: { KR: '별도 예약 불필요', EN: 'No booking needed', VN: 'Không cần đặt trước', CN: '无需预约' },
+        culture: {
+          KR: '매년 4월 초 1,800여 그루의 왕벚나무가 만개합니다. 주말 오후에는 매우 혼잡하니 평일 오전이나 저녁 산책을 추천합니다.',
+          EN: 'Over 1,800 cherry trees bloom here each early April. Visit weekday mornings or evenings to skip peak weekend crowds.',
+          VN: 'Hơn 1.800 cây anh đào nở rộ vào đầu tháng 4 hàng năm. Nên đi sáng hoặc tối ngày thường để tránh đông.',
+          CN: '每年4月初约1,800株樱花盛开，建议工作日清晨或傍晚前往避开高峰。'
+        }
+      },
+      {
+        id: 'seongsu', art: 'seongsu', tag: '#성수동카페거리',
+        mapCat: 'landmark', bookCats: [], x: 288, y: 196,
+        priceNum: 0, rating: 4.7, reviewsCount: 118,
+        badges: ['foreignCard', 'multilang'],
+        title: { KR: '성수동 로컬 카페 거리', EN: 'Seongsu Local Cafe Street', VN: 'Phố cà phê địa phương Seongsu', CN: '圣水洞本地咖啡街' },
+        district: { KR: '성동구 연무장길', EN: 'Yeonmujang-gil, Seongdong', VN: 'Yeonmujang-gil, Seongdong', CN: '城东区演武场路' },
+        catLabel: { KR: 'LOCAL HOT PLACE', EN: 'LOCAL HOT PLACE', VN: 'ĐỊA ĐIỂM ĐỊA PHƯƠNG', CN: '本地热点' },
+        transit: { KR: '성수역 3번 출구 도보 5분', EN: 'Seongsu Stn Exit 3, 5 min walk', VN: 'Ga Seongsu cửa 3, đi bộ 5 phút', CN: '圣水站3号出口步行5分钟' },
+        hours: { KR: '11:00–21:00 (매장별 상이)', EN: '11:00–21:00 (Varies by shop)', VN: '11:00–21:00 (Tùy quán)', CN: '11:00–21:00 (因店而异)' },
+        cost: { KR: '무료 산책 (음료 5,000원~)', EN: 'Free walk (Drinks from 5,000 KRW)', VN: 'Dạo miễn phí (Nước từ 5.000 KRW)', CN: '免费逛街 (饮品5,000韩元起)' },
+        payment: { KR: '대부분 해외 카드 결제 가능', EN: 'Most cafes accept foreign cards', VN: 'Đa số quán nhận thẻ quốc tế', CN: '大部分店铺支持海外卡' },
+        culture: {
+          KR: '오래된 수제화 공장 건물을 개조한 팝업과 로스터리 카페가 모여 있어 서울의 현재 문화를 느끼기 좋은 동네입니다.',
+          EN: 'Former shoe factories converted into roasteries and pop-ups make Seongsu a hub for Seoul’s everyday creative culture.',
+          VN: 'Các xưởng giày cũ được cải tạo thành quán cà phê rang xay và pop-up, thể hiện rõ nhịp sống sáng tạo tại Seoul.',
+          CN: '由老制鞋工厂改造的咖啡馆与快闪店聚集地，是感受首尔日常创意文化的热门街区。'
+        }
+      }
+    ];
+
+    const INITIAL_REVIEWS = [
+      {
+        id: 'rev1', author: 'Linh', flag: 'VN', origLang: 'VN', date: '2026.12.14',
+        rating: 5.0, hasPhoto: true, art: 'gyeongbokgung', likes: 24,
+        placeId: 'gyeongbokgung', tags: ['#경복궁', '#한복체험'],
+        text: 'Thuê hanbok gần ga Anguk rất tiện, thanh toán thẻ quốc tế nhanh.',
+        translations: {
+          KR: '안국역 근처 한복 대여가 정말 편리했고, 해외 카드 결제도 빨랐어요.',
+          EN: 'Renting hanbok near Anguk Station was super convenient, and foreign card payment was fast.',
+          VN: 'Thuê hanbok gần ga Anguk rất tiện, thanh toán thẻ quốc tế nhanh.',
+          CN: '安国站附近租韩服非常方便，海外卡支付也很快。'
+        },
+        comments: [
+          { author: 'Minh', text: 'Cảm ơn Linh nhiều, cuối tuần mình cũng đi!' }
+        ]
+      },
+      {
+        id: 'rev2', author: 'Chen', flag: 'CN', origLang: 'CN', date: '2026.12.12',
+        rating: 4.5, hasPhoto: false, art: null, likes: 12,
+        placeId: 'gyeongbokgung', tags: ['#경복궁', '#안국역'],
+        text: '安国站1号出口步行5分钟，出示学生证还有折扣，价格和App里一致！',
+        translations: {
+          KR: '안국역 1번 출구에서 도보 5분이고 학생증 제시하니 할인도 됐어요. 가격이 앱과 동일합니다!',
+          EN: '5-min walk from Anguk Exit 1, student ID gives a discount, and prices match the app!',
+          VN: 'Đi bộ 5 phút từ cửa 1 ga Anguk, xuất trình thẻ SV được giảm giá, giá khớp với app!',
+          CN: '安国站1号出口步行5分钟，出示学生证还有折扣，价格和App里一致！'
+        },
+        comments: []
+      },
+      {
+        id: 'rev3', author: 'Rafi', flag: 'BD', origLang: 'EN', date: '2026.12.10',
+        rating: 5.0, hasPhoto: true, art: 'gwangjang', likes: 19,
+        placeId: 'gwangjang', tags: ['#광장시장', '#생활정보'],
+        text: 'T-money and transfer tips saved me so much time at Gwangjang Market.',
+        translations: {
+          KR: 'T-money와 환승 팁 덕분에 광장시장 갈 때 시간을 많이 아꼈어요.',
+          EN: 'T-money and transfer tips saved me so much time at Gwangjang Market.',
+          VN: 'Mẹo thẻ T-money và chuyển tuyến giúp mình tiết kiệm nhiều thời gian khi đi chợ Gwangjang.',
+          CN: 'T-money和换乘贴士帮我在广藏市场省了很多时间。'
+        },
+        comments: []
+      },
+      {
+        id: 'rev4', author: 'Soyeon', flag: 'KR', origLang: 'KR', date: '2026.12.08',
+        rating: 4.9, hasPhoto: false, art: null, likes: 15,
+        placeId: 'bukchon', tags: ['#북촌한옥마을', '#다도'],
+        text: '외국인 친구와 다녀왔는데 영어 설명이 친절해서 다도 문화를 쉽게 이해했어요.',
+        translations: {
+          KR: '외국인 친구와 다녀왔는데 영어 설명이 친절해서 다도 문화를 쉽게 이해했어요.',
+          EN: 'Visited with my international friend; the kind English guide made tea culture easy to enjoy.',
+          VN: 'Đi cùng bạn nước ngoài, hướng dẫn tiếng Anh rất tận tình giúp hiểu văn hóa trà đạo dễ dàng.',
+          CN: '和外国朋友一起去的，英语讲解很亲切，很容易理解茶道文化。'
+        },
+        comments: []
+      }
+    ];
+
+    const COMMUNITY_POSTS = [
+      {
+        id: 'cm1', author: 'Anika', flag: 'BD', date: '2026.12.15',
+        badge: 'Culture Mate', likes: 18, placeId: 'gyeongbokgung',
+        title: {
+          KR: '[주말 모임] 경복궁 · 서촌 같이 걸으실 유학생 구해요',
+          EN: '[Weekend Meetup] Gyeongbokgung & Seochon walk',
+          VN: '[Gặp mặt cuối tuần] Đi dạo Gyeongbokgung & Seochon',
+          CN: '[周末同行] 景福宫·西村散步结伴'
+        },
+        body: {
+          KR: '이번 주 토요일 오전 10시에 안국역 1번 출구에서 만나요. 처음 오신 분도 환영합니다!',
+          EN: 'Meeting Saturday 10 AM at Anguk Exit 1. New students welcome!',
+          VN: 'Hẹn 10h sáng thứ Bảy tại cửa 1 ga Anguk. Chào đón các bạn mới sang Hàn!',
+          CN: '本周六上午10点安国站1号口集合，欢迎新生参加！'
+        },
+        comments: [{ author: 'Linh', text: 'Count me in!' }]
+      },
+      {
+        id: 'cm2', author: 'Huy', flag: 'VN', date: '2026.12.13',
+        badge: 'Q&A', likes: 14, placeId: null,
+        title: {
+          KR: '기후동행카드 vs K-Pass 어떤 게 더 유리할까요?',
+          EN: 'Climate Card vs K-Pass: which is better for students?',
+          VN: 'Nên chọn Climate Card hay K-Pass cho du học sinh?',
+          CN: '气候同行卡和K-Pass留学生选哪个更划算？'
+        },
+        body: {
+          KR: '서울 시내 지하철·버스만 하루 2회 이상 탄다면 기후동행카드가 편했고, 경기권 이동이 있으면 K-Pass가 좋았어요.',
+          EN: 'Climate Card works great for 2+ daily Seoul rides; K-Pass is better if you commute to Gyeonggi.',
+          VN: 'Đi nội đô Seoul >= 2 lượt/ngày dùng Climate Card rất tiện; có đi Gyeonggi thì chọn K-Pass.',
+          CN: '首尔市内每天乘车2次以上选气候同行卡更划算，往返京畿道推荐K-Pass。'
+        },
+        comments: []
+      },
+      {
+        id: 'cm3', author: 'Wei', flag: 'CN', date: '2026.12.11',
+        badge: 'Tips', likes: 22, placeId: null,
+        title: {
+          KR: 'D-2 유학생 시간제취업 허가 서류 체크리스트 공유',
+          EN: 'D-2 part-time work permit reminder & checklist',
+          VN: 'Nhắc nhở hồ sơ xin phép làm thêm visa D-2',
+          CN: 'D-2留学生打工许可材料清单分享'
+        },
+        body: {
+          KR: '근무 시작 전 반드시 HiKorea 또는 출입국사무소에서 사전 허가를 받아야 합니다. 학교 국제교류처 확인을 먼저 받아두세요.',
+          EN: 'Always obtain prior approval via HiKorea before starting work, and get your university office signature first.',
+          VN: 'Bắt buộc xin phép trước trên HiKorea trước khi đi làm, nhớ lấy chữ ký phòng quốc tế trước.',
+          CN: '务必在开始工作前通过HiKorea获批，并先到学校国际处盖章确认。'
+        },
+        comments: []
+      }
+    ];
+
+    const LIFE_GUIDES = [
+      {
+        id: 'tmoney', cat: 'transport', source: 'K-Pass / 기후동행카드',
+        title: { KR: '교통카드 충전 · 대중교통 이용법', EN: 'T-money Top-up & Public Transit', VN: 'Nạp thẻ giao thông & đi tàu xe', CN: '交通卡充值与公共交通指南' },
+        docs: { KR: '현금(충전용), 스마트폰(NFC)', EN: 'Cash for top-up', VN: 'Tiền mặt để nạp thẻ', CN: '现金(充值用)' },
+        steps: [
+          { KR: '편의점(CU·GS25) 또는 지하철역에서 T-money 카드 구매 (약 3,000원)', EN: 'Buy a T-money card at convenience stores or subway stations (~3,000 KRW)', VN: 'Mua thẻ T-money tại cửa hàng tiện lợi hoặc ga tàu (~3.000 KRW)', CN: '在便利店或地铁站购买T-money卡（约3,000韩元）' },
+          { KR: '지하철 충전기에서 한국어·영어·중국어·일본어 선택 후 현금 충전', EN: 'Top up with cash at station kiosks (multi-language menu)', VN: 'Nạp bằng tiền mặt tại máy nạp ở ga tàu', CN: '在地铁站充值机选择语言后投入现金充值' },
+          { KR: '버스·지하철 하차 시 30분 내 환승 태그 필수', EN: 'Always tap out when exiting for free 30-min transfers', VN: 'Luôn quẹt thẻ khi xuống xe để được chuyển tuyến miễn phí trong 30 phút', CN: '下车务必刷卡，30分钟内可享受换乘优惠' }
+        ]
+      },
+      {
+        id: 'arc', cat: 'visa', source: 'HiKorea',
+        title: { KR: '외국인등록증(ARC) 발급 절차', EN: 'ARC Registration Steps', VN: 'Thủ tục làm thẻ ARC', CN: '外国人登录证(ARC)办理' },
+        docs: { KR: '여권, 비자, 재학증명서, 거주지증명서', EN: 'Passport, Visa, Enrollment & Housing cert', VN: 'Hộ chiếu, Visa, giấy xác nhận học, hợp đồng nhà', CN: '护照、签证、在读证明、居住证明' },
+        steps: [
+          { KR: '입국 후 90일 이내 HiKorea 웹사이트에서 방문 예약', EN: 'Book an immigration visit on HiKorea within 90 days of entry', VN: 'Đặt lịch trên HiKorea trong 90 ngày sau nhập cảnh', CN: '入境90日内在HiKorea预约访问时间' },
+          { KR: '신청서 작성 및 증명사진(3.5×4.5cm, 흰 배경) 지참', EN: 'Prepare application form and white-background photo (3.5×4.5cm)', VN: 'Điền đơn và chuẩn bị ảnh thẻ nền trắng (3,5×4,5cm)', CN: '填写申请表并准备白底证件照(3.5×4.5cm)' },
+          { KR: '지문 등록 및 수수료 납부 후 약 3~4주 뒤 수령', EN: 'Complete biometrics & fee; pick up card in ~3–4 weeks', VN: 'Lấy dấu vân tay, nộp lệ phí và nhận thẻ sau 3–4 tuần', CN: '录指纹缴费后约3-4周领取' }
+        ]
+      },
+      {
+        id: 'visa_ext', cat: 'visa', source: 'HiKorea · 서울글로벌센터',
+        title: { KR: '체류기간 연장 · 비자 체크리스트', EN: 'Visa Extension Checklist', VN: 'Checklist gia hạn visa', CN: '签证延期检查清单' },
+        docs: { KR: '통합신청서, ARC, 성적/재학증명서, 잔고증명', EN: 'ARC, Transcript, Balance proof', VN: 'Thẻ ARC, bảng điểm, xác nhận số dư', CN: 'ARC、成绩单、存款证明' },
+        steps: [
+          { KR: '만료일 4개월 전부터 HiKorea 온라인 전자민원 신청 가능', EN: 'Apply online via HiKorea starting 4 months before expiry', VN: 'Có thể nộp online trước ngày hết hạn 4 tháng', CN: '到期前4个月起可通过HiKorea在线申请' },
+          { KR: '거주지 변경 시 14일 이내 전입신고 필수', EN: 'Report address changes within 14 days to avoid fines', VN: 'Đổi nhà phải khai báo trong vòng 14 ngày', CN: '搬家后需在14日内申报居住地变更' }
+        ]
+      },
+      {
+        id: 'bank', cat: 'finance', source: '서울글로벌센터',
+        title: { KR: '은행 계좌 개설 · 해외송금 유의사항', EN: 'Bank Account & Remittance', VN: 'Mở tài khoản ngân hàng & chuyển tiền', CN: '银行开户与国际汇款' },
+        docs: { KR: '여권, ARC, 재학증명서', EN: 'Passport, ARC, Enrollment cert', VN: 'Hộ chiếu, ARC, giấy xác nhận học', CN: '护照、ARC、在读证明' },
+        steps: [
+          { KR: '학교 내 연계 은행 지점 방문 시 서류 심사가 빠릅니다.', EN: 'Campus bank branches offer smoother student onboarding.', VN: 'Chi nhánh ngân hàng trong trường hỗ trợ sinh viên nhanh hơn.', CN: '校内合作银行网点办理更快捷。' },
+          { KR: '초기에는 이체 한도(1일 30~100만 원)가 제한될 수 있습니다.', EN: 'New accounts often have a daily transfer limit until verified.', VN: 'Tài khoản mới thường bị giới hạn hạn mức chuyển tiền ngày đầu.', CN: '新开账户初期可能有单日转账限额。' }
+        ]
+      },
+      {
+        id: 'medical', cat: 'medical', source: '국민건강보험 · 1339',
+        title: { KR: '병원·약국 이용 및 응급 연락처 (1339 · 1345)', EN: 'Hospitals, Pharmacy & Hotlines', VN: 'Khám bệnh, nhà thuốc & đường dây nóng', CN: '医院药店及紧急电话 (1339·1345)' },
+        docs: { KR: 'ARC, 국민건강보험 자격 확인', EN: 'ARC & NHIS coverage', VN: 'Thẻ ARC & bảo hiểm NHIS', CN: 'ARC、国民健康保险' },
+        steps: [
+          { KR: '경증 질환은 동네 의원 방문 → 처방전 받아 인근 약국 제출', EN: 'Visit local clinics first, then bring prescriptions to a pharmacy', VN: 'Bệnh nhẹ vào phòng khám gần nhà, cầm đơn qua nhà thuốc', CN: '轻症先去社区诊所，凭处方到附近药店取药' },
+          { KR: '응급 119 · 질병 상담 1339 · 외국인 종합안내 1345', EN: 'Emergency 119 · Health 1339 · Immigration 1345', VN: 'Khẩn cấp 119 · Y tế 1339 · Tư vấn người nước ngoài 1345', CN: '急救 119 · 医疗咨询 1339 · 外国人综合咨询 1345' }
+        ]
+      },
+      {
+        id: 'trash', cat: 'medical', source: '서울글로벌센터',
+        title: { KR: '쓰레기 분리배출 · 종량제 봉투', EN: 'Waste Sorting & Pay-as-you-throw Bags', VN: 'Phân loại rác & túi rác quy định', CN: '垃圾分类与专用垃圾袋' },
+        docs: { KR: '자치구별 종량제·음식물 봉투', EN: 'District-specific volume bags', VN: 'Túi rác theo từng quận', CN: '各区专用垃圾袋' },
+        steps: [
+          { KR: '편의점에서 거주 자치구(예: 종로구·중랑구) 전용 봉투 구매', EN: 'Buy volume bags labeled for your exact district at marts/GS25', VN: 'Mua túi rác đúng tên quận nơi ở tại cửa hàng tiện lợi', CN: '在便利店购买所属行政区专用垃圾袋' },
+          { KR: '플라스틱·캔·유리·종이는 비우고 헹궈 투명 봉투에 배출', EN: 'Rinse plastics, cans, glass, and paper before recycling', VN: 'Rửa sạch nhựa, lon, thủy tinh và giấy trước khi bỏ tái chế', CN: '塑料、罐头、玻璃和纸张清空冲洗后分类投放' }
+        ]
+      }
+    ];
+
+    /* ---- Persistent State (safe try/catch) ---- */
+    const DEFAULT_STATE = {
+      lang: 'KR',
+      bookmarks: ['gyeongbokgung'],
+      mockBookings: [],
+      points: 120,
+      likedReviews: {},
+      likedPosts: {},
+      translatedReviews: {},
+      userReviews: [],
+      commentsById: {},
+      lifeChecks: { 'tmoney-0': true }
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch (e) {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { /* ignore quota / private mode */ }
+    }
+
+    let state = loadState();
+    let currentTab = 'home';
+    let currentDetailPlaceId = null;
+    let currentCommTab = 'reviews';
+    let currentCommFilter = 'all';
+    let currentCommPlaceTag = null;
+    let currentMapCat = 'all';
+    let currentMapPlaceId = 'gyeongbokgung';
+    let currentBookFilter = 'all';
+    let currentLifeCat = 'all';
+    let bannerIndex = 0;
+    let splashTimer = null;
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.KR[key] || key;
+    }
+
+    function pick(obj) {
+      if (!obj) return '';
+      if (typeof obj === 'string') return obj;
+      return obj[state.lang] || obj.KR || Object.values(obj)[0] || '';
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function formatPrice(num) {
+      if (!num) return state.lang === 'KR' ? '무료' : state.lang === 'VN' ? 'Miễn phí' : state.lang === 'CN' ? '免费' : 'Free';
+      return num.toLocaleString('ko-KR') + (state.lang === 'KR' ? '원~' : ' KRW~');
+    }
+
+    function renderBadgeLabel(code) {
+      if (code === 'foreignCard') return t('badgeForeignCard');
+      if (code === 'multilang') return t('badgeMultilang');
+      return t('badgeStudent');
+    }
+
+    function getAllReviews() {
+      return [...state.userReviews, ...INITIAL_REVIEWS];
+    }
+
+    /* ---- Language Switching ---- */
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      state.lang = lang;
+      document.documentElement.lang = lang === 'KR' ? 'ko' : lang === 'VN' ? 'vi' : lang === 'CN' ? 'zh-Hans' : 'en';
+      saveState();
+      applyStaticI18N();
+      renderAll();
+    }
+
+    function applyStaticI18N() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        el.placeholder = t(el.getAttribute('data-i18n-placeholder'));
+      });
+      document.querySelectorAll('.splash-lang-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.lang === state.lang);
+      });
+      renderLangToggles();
+    }
+
+    function renderLangToggles() {
+      const langs = ['KR', 'EN', 'VN', 'CN'];
+      document.querySelectorAll('[data-lang-toggle]').forEach(wrap => {
+        wrap.innerHTML = langs.map(l =>
+          `<button type="button" class="lang-btn ${state.lang === l ? 'active' : ''}" data-set-lang="${l}">${l}</button>`
+        ).join('');
+        wrap.querySelectorAll('[data-set-lang]').forEach(btn => {
+          btn.onclick = () => setLanguage(btn.dataset.setLang);
+        });
+      });
+    }
+
+    /* ---- Splash Screen Control ---- */
+    function dismissSplash() {
+      clearTimeout(splashTimer);
+      document.getElementById('splashScreen').classList.add('hidden');
+    }
+
+    function startSplashAutoTimer() {
+      const splash = document.getElementById('splashScreen');
+      const fill = document.getElementById('splashProgressFill');
+      splash.classList.remove('hidden');
+      fill.style.transition = 'none';
+      fill.style.width = '0%';
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          fill.style.transition = 'width 2600ms linear';
+          fill.style.width = '100%';
+        });
+      });
+      clearTimeout(splashTimer);
+      splashTimer = setTimeout(dismissSplash, 2650);
+    }
+
+    function cancelSplashAuto() {
+      clearTimeout(splashTimer);
+      const fill = document.getElementById('splashProgressFill');
+      fill.style.transition = 'none';
+    }
+
+    /* ---- Navigation ---- */
+    function switchTab(tabId) {
+      currentTab = tabId;
+      document.querySelectorAll('.pushed-view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      document.getElementById('view-' + tabId).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.nav === tabId);
+      });
+      if (tabId === 'map') renderMap();
+      if (tabId === 'booking') renderBookingTab();
+      if (tabId === 'life') renderLifeTab();
+      if (tabId === 'my') renderMyTab();
+    }
+
+    function openPlaceDetail(placeId) {
+      const place = PLACES.find(p => p.id === placeId);
+      if (!place) return;
+      currentDetailPlaceId = placeId;
+      renderPlaceDetail(place);
+      document.getElementById('view-detail').classList.add('active');
+      document.getElementById('view-detail').scrollTop = 0;
+    }
+
+    function openCommunity(tab = 'reviews', placeTag = null) {
+      currentCommTab = tab;
+      currentCommPlaceTag = placeTag;
+      document.querySelectorAll('.seg-tab').forEach(b => b.classList.toggle('active', b.dataset.commTab === tab));
+      renderCommunity();
+      document.getElementById('view-community').classList.add('active');
+      document.getElementById('view-community').scrollTop = 0;
+    }
+
+    /* ---- Home Rendering ---- */
+    function renderBanners() {
+      const track = document.getElementById('bannerTrack');
+      const dots = document.getElementById('bannerDots');
+      track.innerHTML = SEASON_BANNERS.map(b => `
+        <button type="button" class="banner-slide" data-open-place="${b.placeId}">
+          <div class="banner-art">${BANNER_ARTS[b.id]}</div>
+          <div class="banner-overlay">
+            <div class="banner-kicker">${b.kicker}</div>
+            <h3 class="banner-title">${pick(b.title)}</h3>
+            <p class="banner-sub">${pick(b.sub)}</p>
+          </div>
+        </button>
+      `).join('');
+      dots.innerHTML = SEASON_BANNERS.map((_, i) =>
+        `<button type="button" class="carousel-dot ${i === bannerIndex ? 'active' : ''}" data-dot="${i}" aria-label="Slide ${i + 1}"></button>`
+      ).join('');
+      track.style.transform = `translateX(-${bannerIndex * 100}%)`;
+      track.querySelectorAll('[data-open-place]').forEach(el => {
+        el.onclick = () => openPlaceDetail(el.dataset.openPlace);
+      });
+      dots.querySelectorAll('[data-dot]').forEach(d => {
+        d.onclick = () => { bannerIndex = Number(d.dataset.dot); renderBanners(); };
+      });
+    }
+
+    function renderQuickMenu() {
+      const items = [
+        { key: 'qLandmark', icon: '<path d="M4 11h16M6 11v7M10 11v7M14 11v7M18 11v7M3 18h18M4 11l8-5 8 5"/>', action: () => { currentMapCat = 'landmark'; switchTab('map'); } },
+        { key: 'qHanbok', icon: '<path d="M8 4h8l3 5-3 2v9H8v-9L5 9l3-5z"/><path d="M8 4l4 4 4-4"/>', action: () => { currentBookFilter = 'hanbok'; switchTab('booking'); } },
+        { key: 'qLife', icon: '<rect x="5" y="4" width="14" height="14" rx="2"/><path d="M5 10h14M8 21l2-3M16 21l-2-3"/>', action: () => switchTab('life') },
+        { key: 'qComm', icon: '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>', action: () => openCommunity('reviews') },
+        { key: 'qNear', icon: '<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>', action: () => { currentMapCat = 'all'; switchTab('map'); document.getElementById('myLocMarker').style.display = 'block'; showToast(t('toastLoc')); } }
+      ];
+      const grid = document.getElementById('quickMenuGrid');
+      grid.innerHTML = items.map((it, idx) => `
+        <button type="button" class="quick-tile" data-qidx="${idx}">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#1F565B" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${it.icon}</svg>
+          <span class="quick-tile-label">${t(it.key)}</span>
+        </button>
+      `).join('');
+      grid.querySelectorAll('[data-qidx]').forEach(btn => {
+        btn.onclick = items[Number(btn.dataset.qidx)].action;
+      });
+    }
+
+    function renderHomeRail() {
+      const rail = document.getElementById('homeExpRail');
+      const featured = PLACES.filter(p => p.priceNum > 0);
+      rail.innerHTML = featured.map(p => `
+        <article class="exp-card">
+          <button type="button" class="exp-thumb" data-open-place="${p.id}" style="display:block;padding:0;">${PLACE_ART[p.art]}</button>
+          <div class="exp-body">
+            <h3 class="exp-title" data-open-place="${p.id}" style="cursor:pointer;">${pick(p.title)}</h3>
+            <div class="exp-meta">${pick(p.transit)}</div>
+            <div class="pill-row">
+              ${p.badges.slice(0, 2).map(b => `<span class="pill">${renderBadgeLabel(b)}</span>`).join('')}
+            </div>
+            <div class="exp-foot">
+              <div>
+                <div class="exp-price">${formatPrice(p.priceNum)}</div>
+                <span class="star-inline">★ ${p.rating.toFixed(1)}</span>
+              </div>
+              <button type="button" class="btn-terracotta" data-open-place="${p.id}">${t('bookShort')}</button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+      rail.querySelectorAll('[data-open-place]').forEach(el => {
+        el.onclick = () => openPlaceDetail(el.dataset.openPlace);
+      });
+    }
+
+    function renderHomeLifeBox() {
+      const box = document.getElementById('homeLifeSageBox');
+      const targets = ['tmoney', 'arc'];
+      box.innerHTML = targets.map(id => {
+        const g = LIFE_GUIDES.find(x => x.id === id);
+        return `
+          <button type="button" class="sage-row" data-open-guide="${g.id}">
+            <span class="sage-row-left">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1F565B" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/></svg>
+              <span>${pick(g.title)}</span>
+            </span>
+            <span style="color:var(--celadon); font-size:16px;">&rsaquo;</span>
+          </button>`;
+      }).join('');
+      box.querySelectorAll('[data-open-guide]').forEach(btn => {
+        btn.onclick = () => {
+          currentLifeCat = 'all';
+          switchTab('life');
+          setTimeout(() => {
+            const card = document.querySelector(`[data-acc-id="${btn.dataset.openGuide}"]`);
+            if (card) { card.classList.add('open'); card.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+          }, 80);
+        };
+      });
+    }
+
+    function renderHomeReviewTeaser() {
+      const rev = getAllReviews()[0];
+      const wrap = document.getElementById('homeReviewTeaser');
+      const isTrans = !!state.translatedReviews[rev.id];
+      const displayText = isTrans ? (rev.translations[state.lang] || rev.translations.KR) : rev.text;
+      wrap.innerHTML = `
+        <article class="review-card">
+          <div class="review-head">
+            <div class="review-author">
+              <span class="avatar-circle">${rev.author[0]}</span>
+              <div>
+                <div class="author-name">${rev.author} ${FLAG_SVG[rev.flag] || ''}</div>
+                <div class="author-date">${rev.date}</div>
+              </div>
+            </div>
+            <span class="star-inline">★ ${rev.rating.toFixed(1)}</span>
+          </div>
+          <p class="review-text">${displayText}</p>
+          <div style="display:flex; align-items:center; justify-content:space-between;">
+            <div class="tag-row" style="margin:0;">
+              ${rev.tags.slice(0, 2).map(tg => `<button type="button" class="tag-pill" data-open-place="${rev.placeId}">${tg}</button>`).join('')}
+            </div>
+            <button type="button" class="section-link" id="teaserOpenComm">${t('viewAllReviews')} &rsaquo;</button>
+          </div>
+        </article>`;
+      wrap.querySelectorAll('[data-open-place]').forEach(b => b.onclick = () => openPlaceDetail(b.dataset.openPlace));
+      document.getElementById('teaserOpenComm').onclick = () => openCommunity('reviews');
+    }
+
+    /* ---- Place Detail Rendering ---- */
+    function renderPlaceDetail(place) {
+      const saved = state.bookmarks.includes(place.id);
+      const relReviews = getAllReviews().filter(r => r.placeId === place.id);
+      const area = document.getElementById('detailRenderArea');
+      area.innerHTML = `
+        <div class="detail-hero">
+          ${PLACE_ART[place.art]}
+          <div class="detail-hero-nav">
+            <button type="button" class="icon-circle-btn" id="detailBackBtn" aria-label="Back">&lsaquo;</button>
+            <div style="display:flex; gap:8px;">
+              <button type="button" class="icon-circle-btn" id="detailShareBtn" aria-label="Share">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>
+              </button>
+              <button type="button" class="icon-circle-btn" id="detailSaveBtn" aria-label="Bookmark">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="${saved ? '#D65A31' : 'none'}" stroke="${saved ? '#D65A31' : 'currentColor'}" stroke-width="1.8"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-content">
+          <div class="detail-kicker">${pick(place.catLabel)}</div>
+          <h1 class="detail-title">${pick(place.title)}</h1>
+          <div class="detail-rating-line">
+            <span class="star-inline">★ ${place.rating.toFixed(1)}</span>
+            <span>(${place.reviewsCount}) · ${pick(place.district)}</span>
+          </div>
+          <div class="pill-row">
+            ${place.badges.map(b => `<span class="pill">${renderBadgeLabel(b)}</span>`).join('')}
+          </div>
+
+          <div class="spec-table">
+            <div class="spec-row"><div class="spec-label">${t('transportLabel')}</div><div>${pick(place.transit)}</div></div>
+            <div class="spec-row"><div class="spec-label">${t('hoursLabel')}</div><div>${pick(place.hours)}</div></div>
+            <div class="spec-row"><div class="spec-label">${t('costLabel')}</div><div>${pick(place.cost)}</div></div>
+            <div class="spec-row"><div class="spec-label">${t('paymentLabel')}</div><div>${pick(place.payment)}</div></div>
+          </div>
+
+          <div class="culture-note">
+            <strong>${t('cultureTitle')}</strong>
+            ${pick(place.culture)}
+          </div>
+
+          <div class="notice-box">
+            <div class="notice-box-title">${t('beforeBookTitle')}</div>
+            <div>${t('beforeBookDesc')}</div>
+            <button type="button" class="inline-link-btn" id="openGuideModalBtn">${t('stepGuideBtn')} &rsaquo;</button>
+          </div>
+
+          <div class="report-row">
+            <span>${t('reportPrompt')}</span>
+            <button type="button" class="inline-link-btn" style="margin:0;" id="openReportModalBtn">${t('reportBtn')}</button>
+          </div>
+          <div class="freshness-row">
+            <span>${t('recentUpdate')}</span>
+            <span>${t('tourApiBasis')}</span>
+          </div>
+
+          <div class="section" style="padding:12px 0 0;">
+            <div class="section-head">
+              <h2 class="section-title">${t('relatedReviews')} (${relReviews.length})</h2>
+              <button type="button" class="section-link" id="detailSeeReviewsBtn">${t('viewAllReviews')} &rsaquo;</button>
+            </div>
+            ${relReviews.slice(0, 1).map(r => `
+              <div class="review-card">
+                <div class="review-head">
+                  <div class="review-author">
+                    <span class="avatar-circle">${r.author[0]}</span>
+                    <div><div class="author-name">${r.author} ${FLAG_SVG[r.flag] || ''}</div><div class="author-date">${r.date}</div></div>
+                  </div>
+                  <span class="star-inline">★ ${r.rating.toFixed(1)}</span>
+                </div>
+                <p class="review-text" style="margin:0;">${r.translations[state.lang] || r.text}</p>
+              </div>
+            `).join('') || `<div class="empty-state">${t('viewAllReviews')}</div>`}
+          </div>
+        </div>
+
+        <div class="sticky-book-bar">
+          <div>
+            <div class="sticky-price-label">${t('basePrice')}</div>
+            <div class="sticky-price-val">${formatPrice(place.priceNum)}</div>
+          </div>
+          <button type="button" class="btn-terracotta" id="openBookModalBtn" style="padding:12px 22px; font-size:13.5px; min-height:44px;">${t('officialBook')}</button>
+        </div>
+      `;
+
+      document.getElementById('detailBackBtn').onclick = () => document.getElementById('view-detail').classList.remove('active');
+      document.getElementById('detailShareBtn').onclick = () => {
+        try { navigator.clipboard && navigator.clipboard.writeText(location.href); } catch (e) {}
+        showToast(t('toastCopied'));
+      };
+      document.getElementById('detailSaveBtn').onclick = () => {
+        const idx = state.bookmarks.indexOf(place.id);
+        if (idx >= 0) { state.bookmarks.splice(idx, 1); showToast(t('toastUnsaved')); }
+        else { state.bookmarks.push(place.id); showToast(t('toastSaved')); }
+        saveState();
+        renderPlaceDetail(place);
+      };
+      document.getElementById('openGuideModalBtn').onclick = () => {
+        renderGuideModal();
+        openModal('guideModal');
+      };
+      document.getElementById('openReportModalBtn').onclick = () => openModal('reportModal');
+      document.getElementById('detailSeeReviewsBtn').onclick = () => {
+        document.getElementById('view-detail').classList.remove('active');
+        openCommunity('reviews', place.id);
+      };
+      document.getElementById('openBookModalBtn').onclick = () => {
+        document.getElementById('bookModalSummary').innerHTML =
+          `<strong>${pick(place.title)}</strong><div style="margin-top:3px;color:var(--ink-muted);">${pick(place.transit)} · ${formatPrice(place.priceNum)}</div>`;
+        openModal('bookingModal');
+      };
+    }
+
+    function renderGuideModal() {
+      const steps = [
+        { KR: '해외 발급 Visa / Mastercard 준비 여부를 먼저 확인합니다.', EN: 'Check that your international Visa/Mastercard is enabled.', VN: 'Kiểm tra thẻ Visa/Mastercard quốc tế đã mở thanh toán online.', CN: '确认已准备好支持外币支付的Visa/Mastercard。' },
+        { KR: '공식 예약 페이지에서 언어(EN/VN/CN)와 방문 날짜를 선택합니다.', EN: 'Select your language (EN/VN/CN) and visit date on the partner page.', VN: 'Chọn ngôn ngữ (EN/VN/CN) và ngày tham quan trên trang chính thức.', CN: '在官方页面切换语言并选择访问日期与人数。' },
+        { KR: '예약 완료 이메일 바우처와 학생증(할인 적용 시)을 지참합니다.', EN: 'Bring the confirmation email voucher and student ID if discounted.', VN: 'Mang theo email xác nhận đặt chỗ và thẻ sinh viên (nếu giảm giá).', CN: '携带确认邮件凭证及学生证（如享学生优惠）。' }
+      ];
+      document.getElementById('guideModalBody').innerHTML = steps.map((s, i) => `
+        <div class="guide-step-card"><span class="guide-step-num">${i + 1}</span>${pick(s)}</div>
+      `).join('');
+    }
+
+    /* ---- Reviews & Community Rendering ---- */
+    function renderCommunity() {
+      const tagWrap = document.getElementById('commActiveTagWrap');
+      if (currentCommPlaceTag) {
+        const p = PLACES.find(x => x.id === currentCommPlaceTag);
+        tagWrap.style.display = 'block';
+        tagWrap.innerHTML = `<button type="button" class="filter-pill active" id="clearCommTag">${p ? p.tag : ''} &times;</button>`;
+        document.getElementById('clearCommTag').onclick = () => { currentCommPlaceTag = null; renderCommunity(); };
+      } else {
+        tagWrap.style.display = 'none';
+      }
+
+      const fRow = document.getElementById('commFilterRow');
+      if (currentCommTab === 'reviews') {
+        const filters = [
+          { id: 'all', label: t('filterAll') },
+          { id: 'seoul', label: t('filterSeoul') },
+          { id: 'rating', label: t('filterRating') },
+          { id: 'photo', label: t('filterPhoto') }
+        ];
+        fRow.innerHTML = filters.map(f =>
+          `<button type="button" class="filter-pill ${currentCommFilter === f.id ? 'active' : ''}" data-cf="${f.id}">${f.label}</button>`
+        ).join('');
+        fRow.querySelectorAll('[data-cf]').forEach(b => {
+          b.onclick = () => { currentCommFilter = b.dataset.cf; renderCommunity(); };
+        });
+
+        let list = getAllReviews();
+        if (currentCommPlaceTag) list = list.filter(r => r.placeId === currentCommPlaceTag);
+        if (currentCommFilter === 'photo') list = list.filter(r => r.hasPhoto);
+        if (currentCommFilter === 'rating') list.sort((a, b) => b.rating - a.rating);
+
+        const feed = document.getElementById('commFeedWrap');
+        feed.innerHTML = list.map(r => {
+          const isTrans = !!state.translatedReviews[r.id];
+          const textToShow = isTrans ? (r.translations[state.lang] || r.translations.KR) : r.text;
+          const liked = !!state.likedReviews[r.id];
+          const likeCount = r.likes + (liked ? 1 : 0);
+          const comments = [...(r.comments || []), ...(state.commentsById[r.id] || [])];
+          return `
+            <article class="review-card" style="margin-bottom:10px;">
+              <div class="review-head">
+                <div class="review-author">
+                  <span class="avatar-circle">${r.author[0]}</span>
+                  <div>
+                    <div class="author-name">${r.author} ${FLAG_SVG[r.flag] || ''}</div>
+                    <div class="author-date">${r.date}</div>
+                  </div>
+                </div>
+                <span class="star-inline">★ ${r.rating.toFixed(1)}</span>
+              </div>
+              ${r.hasPhoto && r.art ? `<div class="review-photo">${PLACE_ART[r.art]}</div>` : ''}
+              <p class="review-text">${textToShow}</p>
+              <button type="button" class="trans-btn" data-trans-id="${r.id}">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
+                <span>${isTrans ? t('showOriginal') : t('seeTranslation')}</span>
+                ${isTrans ? `<span class="trans-badge">${t('translatedBadge')}</span>` : ''}
+              </button>
+              <div class="tag-row">
+                ${r.tags.map(tg => `<button type="button" class="tag-pill" data-tag-place="${r.placeId}">${tg}</button>`).join('')}
+              </div>
+              <div class="review-actions">
+                <div class="action-group">
+                  <button type="button" class="action-btn ${liked ? 'liked' : ''}" data-like-rev="${r.id}">
+                    <span>${liked ? '♥' : '♡'}</span> <span>${likeCount}</span>
+                  </button>
+                  <button type="button" class="action-btn" data-toggle-cmt="${r.id}">
+                    💬 <span>${comments.length}</span>
+                  </button>
+                </div>
+                <button type="button" class="action-btn" style="color:var(--celadon);" data-tag-place="${r.placeId}">${t('viewPlace')} &rsaquo;</button>
+              </div>
+              <div class="comments-box" id="cmt-${r.id}">
+                ${comments.map(c => `<div class="comment-item"><strong>${c.author}</strong> ${c.text}</div>`).join('')}
+                <form class="comment-form" data-cmt-form="${r.id}">
+                  <input class="comment-input" type="text" placeholder="${t('commentPh')}" required />
+                  <button class="btn-celadon" style="padding:0 12px; min-height:36px; font-size:12px;" type="submit">${t('send')}</button>
+                </form>
+              </div>
+            </article>
+          `;
+        }).join('') || `<div class="empty-state">${t('filterAll')}</div>`;
+
+        bindCommInteractions(feed);
+      } else {
+        fRow.innerHTML = '';
+        const feed = document.getElementById('commFeedWrap');
+        feed.innerHTML = COMMUNITY_POSTS.map(p => {
+          const liked = !!state.likedPosts[p.id];
+          const comments = [...(p.comments || []), ...(state.commentsById[p.id] || [])];
+          return `
+            <article class="review-card" style="margin-bottom:10px;">
+              <div class="review-head">
+                <div class="review-author">
+                  <span class="avatar-circle">${p.author[0]}</span>
+                  <div>
+                    <div class="author-name">${p.author} ${FLAG_SVG[p.flag] || ''}</div>
+                    <div class="author-date">${p.date}</div>
+                  </div>
+                </div>
+                <span class="pill">${p.badge}</span>
+              </div>
+              <h3 style="font-size:14px; margin:0 0 5px;">${pick(p.title)}</h3>
+              <p class="review-text">${pick(p.body)}</p>
+              <div class="review-actions">
+                <div class="action-group">
+                  <button type="button" class="action-btn ${liked ? 'liked' : ''}" data-like-post="${p.id}">
+                    <span>${liked ? '♥' : '♡'}</span> <span>${p.likes + (liked ? 1 : 0)}</span>
+                  </button>
+                  <button type="button" class="action-btn" data-toggle-cmt="${p.id}">💬 <span>${comments.length}</span></button>
+                </div>
+                ${p.placeId ? `<button type="button" class="action-btn" style="color:var(--celadon);" data-tag-place="${p.placeId}">${t('viewPlace')} &rsaquo;</button>` : ''}
+              </div>
+              <div class="comments-box" id="cmt-${p.id}">
+                ${comments.map(c => `<div class="comment-item"><strong>${c.author}</strong> ${c.text}</div>`).join('')}
+                <form class="comment-form" data-cmt-form="${p.id}">
+                  <input class="comment-input" type="text" placeholder="${t('commentPh')}" required />
+                  <button class="btn-celadon" style="padding:0 12px; min-height:36px; font-size:12px;" type="submit">${t('send')}</button>
+                </form>
+              </div>
+            </article>
+          `;
+        }).join('');
+        bindCommInteractions(feed);
+      }
+    }
+
+    function bindCommInteractions(feed) {
+      feed.querySelectorAll('[data-trans-id]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.transId;
+          state.translatedReviews[id] = !state.translatedReviews[id];
+          saveState();
+          renderCommunity();
+        };
+      });
+      feed.querySelectorAll('[data-tag-place]').forEach(btn => {
+        btn.onclick = () => openPlaceDetail(btn.dataset.tagPlace);
+      });
+      feed.querySelectorAll('[data-like-rev]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.likeRev;
+          state.likedReviews[id] = !state.likedReviews[id];
+          saveState();
+          renderCommunity();
+        };
+      });
+      feed.querySelectorAll('[data-like-post]').forEach(btn => {
+        btn.onclick = () => {
+          const id = btn.dataset.likePost;
+          state.likedPosts[id] = !state.likedPosts[id];
+          saveState();
+          renderCommunity();
+        };
+      });
+      feed.querySelectorAll('[data-toggle-cmt]').forEach(btn => {
+        btn.onclick = () => {
+          document.getElementById('cmt-' + btn.dataset.toggleCmt).classList.toggle('open');
+        };
+      });
+      feed.querySelectorAll('[data-cmt-form]').forEach(form => {
+        form.onsubmit = e => {
+          e.preventDefault();
+          const input = form.querySelector('input');
+          const txt = input.value.trim();
+          if (!txt) return;
+          const id = form.dataset.cmtForm;
+          if (!state.commentsById[id]) state.commentsById[id] = [];
+          state.commentsById[id].push({ author: 'Linh', text: txt });
+          saveState();
+          renderCommunity();
+          document.getElementById('cmt-' + id).classList.add('open');
+        };
+      });
+    }
+
+    /* ---- Map Tab Rendering ---- */
+    function renderMap() {
+      const fRow = document.getElementById('mapFilterRow');
+      const cats = [
+        { id: 'all', label: t('filterAll') },
+        { id: 'landmark', label: t('mapCatLandmark') },
+        { id: 'exp', label: t('mapCatExp') },
+        { id: 'market', label: t('mapCatMarket') },
+        { id: 'season', label: t('mapCatSeason') }
+      ];
+      fRow.innerHTML = cats.map(c =>
+        `<button type="button" class="filter-pill ${currentMapCat === c.id ? 'active' : ''}" data-mc="${c.id}">${c.label}</button>`
+      ).join('');
+      fRow.querySelectorAll('[data-mc]').forEach(b => {
+        b.onclick = () => { currentMapCat = b.dataset.mc; renderMap(); };
+      });
+
+      const list = currentMapCat === 'all' ? PLACES : PLACES.filter(p => p.mapCat === currentMapCat);
+      if (!list.find(p => p.id === currentMapPlaceId) && list.length) {
+        currentMapPlaceId = list[0].id;
+      }
+
+      const layer = document.getElementById('mapPinsLayer');
+      layer.innerHTML = list.map(p => {
+        const active = p.id === currentMapPlaceId;
+        const color = active ? '#D65A31' : '#1F565B';
+        const scale = active ? 1.2 : 1;
+        return `
+          <g class="map-pin-btn" data-pin-id="${p.id}" transform="translate(${p.x}, ${p.y}) scale(${scale})">
+            <path d="M0 -24 C-9 -24 -15 -18 -15 -10 C-15 -1 0 9 0 9 C0 9 15 -1 15 -10 C15 -18 9 -24 0 -24 Z" fill="${color}" stroke="#FCFBF8" stroke-width="2"/>
+            <circle cx="0" cy="-11" r="4.5" fill="#FCFBF8"/>
+          </g>`;
+      }).join('');
+      layer.querySelectorAll('[data-pin-id]').forEach(g => {
+        g.onclick = () => { currentMapPlaceId = g.dataset.pinId; renderMap(); };
+      });
+
+      const activePlace = PLACES.find(p => p.id === currentMapPlaceId);
+      const cardWrap = document.getElementById('mapPreviewCardWrap');
+      if (activePlace) {
+        cardWrap.innerHTML = `
+          <div class="map-preview-card">
+            <div class="map-preview-thumb">${PLACE_ART[activePlace.art]}</div>
+            <div style="flex:1; min-width:0;">
+              <div style="font-size:14px; font-weight:700; margin-bottom:2px;">${pick(activePlace.title)}</div>
+              <div style="font-size:11.5px; color:var(--ink-muted); margin-bottom:5px;">
+                <span class="star-inline">★ ${activePlace.rating.toFixed(1)}</span> · ${pick(activePlace.transit)}
+              </div>
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px;">
+                <span class="pill">${activePlace.badges.includes('foreignCard') ? t('badgeForeignCard') : t('badgeMultilang')}</span>
+                <button type="button" class="section-link" id="mapOpenDetail">${t('detailBook')} &rsaquo;</button>
+              </div>
+            </div>
+          </div>`;
+        document.getElementById('mapOpenDetail').onclick = () => openPlaceDetail(activePlace.id);
+      }
+    }
+
+    /* ---- Booking Directory Tab Rendering ---- */
+    function renderBookingTab() {
+      const fRow = document.getElementById('bookingFilterRow');
+      const filters = [
+        { id: 'all', label: t('filterAll') },
+        { id: 'foreignCard', label: t('badgeForeignCard') },
+        { id: 'student', label: t('badgeStudent') },
+        { id: 'hanbok', label: t('bookCatHanbok') },
+        { id: 'food', label: t('bookCatFood') },
+        { id: 'activity', label: t('bookCatActivity') }
+      ];
+      fRow.innerHTML = filters.map(f =>
+        `<button type="button" class="filter-pill ${currentBookFilter === f.id ? 'active' : ''}" data-bf="${f.id}">${f.label}</button>`
+      ).join('');
+      fRow.querySelectorAll('[data-bf]').forEach(b => {
+        b.onclick = () => { currentBookFilter = b.dataset.bf; renderBookingTab(); };
+      });
+
+      let list = PLACES.filter(p => p.priceNum > 0);
+      if (currentBookFilter === 'foreignCard' || currentBookFilter === 'student') {
+        list = list.filter(p => p.badges.includes(currentBookFilter));
+      } else if (currentBookFilter !== 'all') {
+        list = list.filter(p => p.bookCats.includes(currentBookFilter));
+      }
+
+      const sortBy = document.getElementById('bookingSortSelect').value;
+      if (sortBy === 'price') list.sort((a, b) => a.priceNum - b.priceNum);
+      if (sortBy === 'rating') list.sort((a, b) => b.rating - a.rating);
+
+      document.getElementById('bookingCountLabel').textContent = `${list.length}${t('placesCountSuffix')}`;
+      const wrap = document.getElementById('bookingListWrap');
+      wrap.innerHTML = list.map(p => {
+        const saved = state.bookmarks.includes(p.id);
+        return `
+          <article class="dir-card">
+            <button type="button" class="dir-thumb" data-open-place="${p.id}" style="padding:0;">${PLACE_ART[p.art]}</button>
+            <div class="dir-info">
+              <div style="display:flex; justify-content:space-between; gap:6px; align-items:flex-start;">
+                <h3 style="font-size:14px; margin:0; cursor:pointer;" data-open-place="${p.id}">${pick(p.title)}</h3>
+                <button type="button" data-toggle-save="${p.id}" aria-label="Save" style="padding:2px;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="${saved ? '#D65A31' : 'none'}" stroke="${saved ? '#D65A31' : '#6E746F'}" stroke-width="1.8"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                </button>
+              </div>
+              <div style="font-size:11.5px; color:var(--ink-muted);"><span class="star-inline">★ ${p.rating.toFixed(1)}</span> · ${pick(p.district)}</div>
+              <div class="pill-row">${p.badges.slice(0, 2).map(b => `<span class="pill">${renderBadgeLabel(b)}</span>`).join('')}</div>
+              <div style="margin-top:auto; display:flex; align-items:center; justify-content:space-between; padding-top:4px;">
+                <span style="font-size:13px; font-weight:700;">${formatPrice(p.priceNum)}</span>
+                <button type="button" class="btn-terracotta" data-open-place="${p.id}">${t('detailBook')}</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('') || `<div class="empty-state">${t('filterAll')}</div>`;
+
+      wrap.querySelectorAll('[data-open-place]').forEach(el => el.onclick = () => openPlaceDetail(el.dataset.openPlace));
+      wrap.querySelectorAll('[data-toggle-save]').forEach(el => {
+        el.onclick = () => {
+          const id = el.dataset.toggleSave;
+          const idx = state.bookmarks.indexOf(id);
+          if (idx >= 0) { state.bookmarks.splice(idx, 1); showToast(t('toastUnsaved')); }
+          else { state.bookmarks.push(id); showToast(t('toastSaved')); }
+          saveState();
+          renderBookingTab();
+        };
+      });
+    }
+
+    /* ---- Life Guide Tab Rendering ---- */
+    function renderLifeTab() {
+      const fRow = document.getElementById('lifeFilterRow');
+      const cats = [
+        { id: 'all', label: t('filterAll') },
+        { id: 'transport', label: t('lifeCatTransport') },
+        { id: 'visa', label: t('lifeCatVisa') },
+        { id: 'finance', label: t('lifeCatFinance') },
+        { id: 'medical', label: t('lifeCatMedical') }
+      ];
+      fRow.innerHTML = cats.map(c =>
+        `<button type="button" class="filter-pill ${currentLifeCat === c.id ? 'active' : ''}" data-lc="${c.id}">${c.label}</button>`
+      ).join('');
+      fRow.querySelectorAll('[data-lc]').forEach(b => {
+        b.onclick = () => { currentLifeCat = b.dataset.lc; renderLifeTab(); };
+      });
+
+      let totalSteps = 0, doneSteps = 0;
+      LIFE_GUIDES.forEach(g => g.steps.forEach((_, idx) => {
+        totalSteps++;
+        if (state.lifeChecks[`${g.id}-${idx}`]) doneSteps++;
+      }));
+      document.getElementById('lifeProgressText').textContent = `${doneSteps} / ${totalSteps}`;
+      document.getElementById('lifeProgressFill').style.width = `${totalSteps ? (doneSteps / totalSteps) * 100 : 0}%`;
+
+      const list = currentLifeCat === 'all' ? LIFE_GUIDES : LIFE_GUIDES.filter(g => g.cat === currentLifeCat);
+      const wrap = document.getElementById('lifeAccordionWrap');
+      wrap.innerHTML = list.map((g, i) => `
+        <div class="accordion-card ${i === 0 ? 'open' : ''}" data-acc-id="${g.id}">
+          <button type="button" class="accordion-trigger">
+            <div>
+              <div style="font-size:13.5px; font-weight:700;">${pick(g.title)}</div>
+              <div style="font-size:11px; color:var(--celadon); margin-top:2px;">${g.source}</div>
+            </div>
+            <svg class="acc-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="accordion-body">
+            <div style="font-size:11.5px; color:var(--ink-muted); padding:8px 0 4px;">
+              <strong>DOC:</strong> ${pick(g.docs)}
+            </div>
+            ${g.steps.map((s, idx) => {
+              const key = `${g.id}-${idx}`;
+              const checked = !!state.lifeChecks[key];
+              return `
+                <label class="check-step ${checked ? 'done' : ''}">
+                  <input type="checkbox" data-check-key="${key}" ${checked ? 'checked' : ''} />
+                  <span>${pick(s)}</span>
+                </label>`;
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+
+      wrap.querySelectorAll('.accordion-trigger').forEach(btn => {
+        btn.onclick = () => btn.parentElement.classList.toggle('open');
+      });
+      wrap.querySelectorAll('[data-check-key]').forEach(chk => {
+        chk.onchange = () => {
+          state.lifeChecks[chk.dataset.checkKey] = chk.checked;
+          saveState();
+          chk.parentElement.classList.toggle('done', chk.checked);
+          let ts = 0, ds = 0;
+          LIFE_GUIDES.forEach(g => g.steps.forEach((_, idx) => {
+            ts++;
+            if (state.lifeChecks[`${g.id}-${idx}`]) ds++;
+          }));
+          document.getElementById('lifeProgressText').textContent = `${ds} / ${ts}`;
+          document.getElementById('lifeProgressFill').style.width = `${ts ? (ds / ts) * 100 : 0}%`;
+        };
+      });
+    }
+
+    /* ---- My Page Tab Rendering ---- */
+    function renderMyTab() {
+      document.getElementById('profileFlagWrap').innerHTML = FLAG_SVG.VN;
+      document.getElementById('metricSaved').textContent = state.bookmarks.length;
+      document.getElementById('metricBooked').textContent = state.mockBookings.length;
+      document.getElementById('metricPoints').textContent = `${state.points}P`;
+
+      const savedWrap = document.getElementById('mySavedList');
+      const savedPlaces = state.bookmarks.map(id => PLACES.find(p => p.id === id)).filter(Boolean);
+      savedWrap.innerHTML = savedPlaces.map(p => `
+        <button type="button" class="saved-row" data-open-place="${p.id}">
+          <div>
+            <div style="font-size:13px; font-weight:700;">${pick(p.title)}</div>
+            <div style="font-size:11.5px; color:var(--ink-muted);">${pick(p.transit)}</div>
+          </div>
+          <span style="color:var(--celadon);">&rsaquo;</span>
+        </button>
+      `).join('') || `<div class="empty-state">${t('emptySaved')}</div>`;
+      savedWrap.querySelectorAll('[data-open-place]').forEach(b => b.onclick = () => openPlaceDetail(b.dataset.openPlace));
+
+      const bookWrap = document.getElementById('myBookingsList');
+      bookWrap.innerHTML = state.mockBookings.map(b => `
+        <div class="saved-row" style="cursor:default;">
+          <div>
+            <div style="font-size:13px; font-weight:700;">${pick(b.title)}</div>
+            <div style="font-size:11.5px; color:var(--ink-muted);">${b.date} · ${b.guests} pax</div>
+          </div>
+          <span class="pill">Mock OK</span>
+        </div>
+      `).join('') || `<div class="empty-state">${t('emptyBooked')}</div>`;
+    }
+
+    /* ---- Live Search ---- */
+    function setupSearch() {
+      const input = document.getElementById('homeSearchInput');
+      const clearBtn = document.getElementById('homeSearchClear');
+      const resBox = document.getElementById('homeSearchResults');
+
+      function runSearch() {
+        const q = input.value.trim().toLowerCase();
+        clearBtn.classList.toggle('show', q.length > 0);
+        if (!q) { resBox.classList.remove('open'); return; }
+
+        const hits = [];
+        PLACES.forEach(p => {
+          const blob = `${p.title.KR} ${p.title.EN} ${p.title.VN} ${p.title.CN} ${p.tag} ${p.district.KR}`.toLowerCase();
+          if (blob.includes(q)) hits.push({ kind: 'place', id: p.id, title: pick(p.title), sub: pick(p.transit), badge: p.tag });
+        });
+        LIFE_GUIDES.forEach(g => {
+          const blob = `${g.title.KR} ${g.title.EN} ${g.title.VN} ${g.title.CN} ${g.source}`.toLowerCase();
+          if (blob.includes(q)) hits.push({ kind: 'life', id: g.id, title: pick(g.title), sub: g.source, badge: t('navLife') });
+        });
+
+        if (!hits.length) {
+          resBox.innerHTML = `<div style="padding:14px;font-size:12.5px;color:var(--ink-muted);text-align:center;">No results</div>`;
+        } else {
+          resBox.innerHTML = hits.map(h => `
+            <button type="button" class="search-result-item" data-kind="${h.kind}" data-id="${h.id}">
+              <div><div class="search-res-title">${h.title}</div><div class="search-res-sub">${h.sub}</div></div>
+              <span class="search-res-badge">${h.badge}</span>
+            </button>
+          `).join('');
+          resBox.querySelectorAll('.search-result-item').forEach(btn => {
+            btn.onclick = () => {
+              resBox.classList.remove('open');
+              input.value = '';
+              clearBtn.classList.remove('show');
+              if (btn.dataset.kind === 'place') openPlaceDetail(btn.dataset.id);
+              else {
+                currentLifeCat = 'all';
+                switchTab('life');
+                setTimeout(() => {
+                  const card = document.querySelector(`[data-acc-id="${btn.dataset.id}"]`);
+                  if (card) card.classList.add('open');
+                }, 80);
+              }
+            };
+          });
+        }
+        resBox.classList.add('open');
+      }
+
+      input.addEventListener('input', runSearch);
+      clearBtn.onclick = () => { input.value = ''; clearBtn.classList.remove('show'); resBox.classList.remove('open'); };
+      document.addEventListener('click', e => {
+        if (!e.target.closest('.search-wrap')) resBox.classList.remove('open');
+      });
+    }
+
+    /* ---- Modals ---- */
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    /* ---- Master Render ---- */
+    function renderAll() {
+      renderBanners();
+      renderQuickMenu();
+      renderHomeRail();
+      renderHomeLifeBox();
+      renderHomeReviewTeaser();
+      if (currentTab === 'map') renderMap();
+      if (currentTab === 'booking') renderBookingTab();
+      if (currentTab === 'life') renderLifeTab();
+      if (currentTab === 'my') renderMyTab();
+      if (document.getElementById('view-detail').classList.contains('active') && currentDetailPlaceId) {
+        const p = PLACES.find(x => x.id === currentDetailPlaceId);
+        if (p) renderPlaceDetail(p);
+      }
+      if (document.getElementById('view-community').classList.contains('active')) {
+        renderCommunity();
+      }
+    }
+
+    /* ---- Wire Events on Load ---- */
+    window.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('currentUrlBox').textContent = location.href;
+      applyStaticI18N();
+      renderAll();
+      setupSearch();
+      startSplashAutoTimer();
+
+      // Splash interactions
+      document.getElementById('splashScreen').addEventListener('pointerdown', cancelSplashAuto);
+      document.querySelectorAll('.splash-lang-pill').forEach(btn => {
+        btn.onclick = () => { cancelSplashAuto(); setLanguage(btn.dataset.lang); };
+      });
+      document.getElementById('splashEnterBtn').onclick = dismissSplash;
+
+      // Bottom nav
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.onclick = () => switchTab(btn.dataset.nav);
+      });
+
+      // Home shortcuts
+      document.getElementById('homeViewAllBooking').onclick = () => switchTab('booking');
+      document.getElementById('homeViewAllLife').onclick = () => switchTab('life');
+      document.getElementById('homeViewAllReviews').onclick = () => openCommunity('reviews');
+
+      // Banner arrows + swipe
+      document.getElementById('bannerPrev').onclick = () => {
+        bannerIndex = (bannerIndex - 1 + SEASON_BANNERS.length) % SEASON_BANNERS.length;
+        renderBanners();
+      };
+      document.getElementById('bannerNext').onclick = () => {
+        bannerIndex = (bannerIndex + 1) % SEASON_BANNERS.length;
+        renderBanners();
+      };
+      let startX = 0;
+      const car = document.getElementById('bannerCarousel');
+      car.addEventListener('touchstart', e => { startX = e.touches[0].clientX; }, { passive: true });
+      car.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - startX;
+        if (dx < -40) { bannerIndex = (bannerIndex + 1) % SEASON_BANNERS.length; renderBanners(); }
+        if (dx > 40) { bannerIndex = (bannerIndex - 1 + SEASON_BANNERS.length) % SEASON_BANNERS.length; renderBanners(); }
+      }, { passive: true });
+
+      // Community header & tabs
+      document.getElementById('commBackBtn').onclick = () => document.getElementById('view-community').classList.remove('active');
+      document.getElementById('openWriteReviewBtn').onclick = () => openModal('writeReviewModal');
+      document.querySelectorAll('.seg-tab').forEach(tab => {
+        tab.onclick = () => {
+          currentCommTab = tab.dataset.commTab;
+          document.querySelectorAll('.seg-tab').forEach(b => b.classList.toggle('active', b === tab));
+          renderCommunity();
+        };
+      });
+
+      // Map current location button
+      document.getElementById('mapMyLocBtn').onclick = () => {
+        document.getElementById('myLocMarker').style.display = 'block';
+        showToast(t('toastLoc'));
+      };
+
+      // Booking sort
+      document.getElementById('bookingSortSelect').onchange = renderBookingTab;
+
+      // Replay Splash
+      document.getElementById('replaySplashBtn').onclick = startSplashAutoTimer;
+
+      // QR Modal
+      document.getElementById('openQrModalBtn').onclick = () => openModal('qrModal');
+
+      // Close modals
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.onclick = () => closeModal(btn.dataset.closeModal);
+      });
+      document.querySelectorAll('.modal-backdrop').forEach(bd => {
+        bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); });
+      });
+
+      // Error Report submit (+10P)
+      document.getElementById('reportForm').onsubmit = e => {
+        e.preventDefault();
+        state.points += 10;
+        saveState();
+        document.getElementById('reportNoteInput').value = '';
+        closeModal('reportModal');
+        showToast(t('toastReportOk'));
+        if (currentTab === 'my') renderMyTab();
+      };
+
+      // Mock Booking submit
+      document.getElementById('bookingForm').onsubmit = e => {
+        e.preventDefault();
+        const place = PLACES.find(p => p.id === currentDetailPlaceId);
+        if (place) {
+          state.mockBookings.unshift({
+            placeId: place.id,
+            title: place.title,
+            date: document.getElementById('bookDateInput').value,
+            guests: document.getElementById('bookGuestsInput').value
+          });
+          saveState();
+        }
+        closeModal('bookingModal');
+        showToast(t('toastBookOk'));
+      };
+
+      // Write Review submit (+20P)
+      document.getElementById('writeReviewForm').onsubmit = e => {
+        e.preventDefault();
+        const placeId = document.getElementById('reviewPlaceSelect').value;
+        const place = PLACES.find(p => p.id === placeId) || PLACES[0];
+        const rating = Number(document.getElementById('reviewRatingSelect').value);
+        const text = document.getElementById('reviewTextInput').value.trim();
+        if (!text) return;
+
+        state.userReviews.unshift({
+          id: 'u-' + Date.now(),
+          author: 'Linh',
+          flag: 'VN',
+          origLang: state.lang,
+          date: '2026.12.18',
+          rating,
+          hasPhoto: false,
+          art: null,
+          likes: 0,
+          placeId: place.id,
+          tags: [place.tag],
+          text,
+          translations: { KR: text, EN: text, VN: text, CN: text },
+          comments: []
+        });
+        state.points += 20;
+        saveState();
+        document.getElementById('reviewTextInput').value = '';
+        closeModal('writeReviewModal');
+        showToast(t('toastReviewOk'));
+        openCommunity('reviews');
+      };
+    });
+  </script>
+</body>
+</html>
